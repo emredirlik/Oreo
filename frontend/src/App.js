@@ -1,0 +1,42 @@
+import React, { useState } from "react";
+import "./App.css";
+import { BrowserRouter, Routes, Route } from "react-router-dom";
+import Sidebar from "./components/Sidebar";
+import MusicPlayer from "./components/MusicPlayer";
+import Home from "./pages/Home";
+import Create from "./pages/Create";
+import Library from "./pages/Library";
+import Explore from "./pages/Explore";
+import Radio from "./pages/Radio";
+import Profile from "./pages/Profile";
+import Settings from "./pages/Settings";
+import { Toaster } from "./components/ui/toaster";
+
+function App() {
+  const [currentSong, setCurrentSong] = useState(null);
+
+  return (
+    <div className="App">
+      <BrowserRouter>
+        <div className="flex">
+          <Sidebar />
+          <div className="flex-1 ml-64 pb-24">
+            <Routes>
+              <Route path="/" element={<Home setCurrentSong={setCurrentSong} />} />
+              <Route path="/create" element={<Create />} />
+              <Route path="/library" element={<Library setCurrentSong={setCurrentSong} />} />
+              <Route path="/explore" element={<Explore setCurrentSong={setCurrentSong} />} />
+              <Route path="/radio" element={<Radio setCurrentSong={setCurrentSong} />} />
+              <Route path="/profile" element={<Profile />} />
+              <Route path="/settings" element={<Settings />} />
+            </Routes>
+          </div>
+          <MusicPlayer currentSong={currentSong} />
+        </div>
+        <Toaster />
+      </BrowserRouter>
+    </div>
+  );
+}
+
+export default App;

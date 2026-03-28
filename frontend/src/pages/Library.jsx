@@ -1,0 +1,152 @@
+import React, { useState } from 'react';
+import { Grid, List, Play, Heart, Share2, MoreVertical, Trash2 } from 'lucide-react';
+import { mockSongs } from '../mockData';
+
+const Library = ({ setCurrentSong }) => {
+  const [viewMode, setViewMode] = useState('grid');
+  const [songs, setSongs] = useState(mockSongs);
+
+  const handlePlaySong = (song) => {
+    setCurrentSong(song);
+  };
+
+  return (
+    <div className="min-h-screen bg-gradient-to-br from-slate-950 via-slate-900 to-slate-950">
+      <div className="px-8 py-12">
+        {/* Header */}
+        <div className="flex items-center justify-between mb-8">
+          <div>
+            <h1 className="text-4xl font-bold text-white mb-2">My Library</h1>
+            <p className="text-slate-400">{songs.length} songs created</p>
+          </div>
+          <div className="flex items-center gap-3">
+            <button
+              onClick={() => setViewMode('grid')}
+              className={`p-2 rounded-lg transition-colors ${
+                viewMode === 'grid'
+                  ? 'bg-pink-500 text-white'
+                  : 'bg-slate-800 text-slate-400 hover:text-white'
+              }`}
+            >
+              <Grid className="w-5 h-5" />
+            </button>
+            <button
+              onClick={() => setViewMode('list')}
+              className={`p-2 rounded-lg transition-colors ${
+                viewMode === 'list'
+                  ? 'bg-pink-500 text-white'
+                  : 'bg-slate-800 text-slate-400 hover:text-white'
+              }`}
+            >
+              <List className="w-5 h-5" />
+            </button>
+          </div>
+        </div>
+
+        {/* Grid View */}
+        {viewMode === 'grid' && (
+          <div className="grid grid-cols-4 gap-6">
+            {songs.map((song) => (
+              <div
+                key={song.id}
+                className="group bg-slate-800/50 rounded-2xl overflow-hidden border border-slate-700 hover:border-pink-500/50 transition-all duration-300"
+              >
+                <div className="relative">
+                  <img
+                    src={song.imageUrl}
+                    alt={song.title}
+                    className="w-full h-48 object-cover group-hover:scale-110 transition-transform duration-300"
+                  />
+                  <div className="absolute inset-0 bg-black/0 group-hover:bg-black/40 transition-all duration-300" />
+                  <button
+                    onClick={() => handlePlaySong(song)}
+                    className="absolute top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2 w-14 h-14 bg-gradient-to-r from-pink-500 to-orange-500 rounded-full flex items-center justify-center opacity-0 group-hover:opacity-100 transition-all duration-300 hover:scale-110"
+                  >
+                    <Play className="w-6 h-6 text-white ml-1" fill="white" />
+                  </button>
+                </div>
+                <div className="p-4">
+                  <h3 className="text-white font-semibold mb-1 truncate">{song.title}</h3>
+                  <p className="text-sm text-slate-400 mb-3 truncate">{song.style}</p>
+                  <div className="flex items-center justify-between text-xs text-slate-500">
+                    <span>{song.plays.toLocaleString()} plays</span>
+                    <span>{song.likes} likes</span>
+                  </div>
+                </div>
+              </div>
+            ))}
+          </div>
+        )}
+
+        {/* List View */}
+        {viewMode === 'list' && (
+          <div className="bg-slate-800/50 rounded-2xl border border-slate-700 overflow-hidden">
+            <table className="w-full">
+              <thead className="bg-slate-900/50">
+                <tr className="text-left text-sm text-slate-400">
+                  <th className="px-6 py-4 w-12">#</th>
+                  <th className="px-6 py-4">Title</th>
+                  <th className="px-6 py-4">Style</th>
+                  <th className="px-6 py-4">Duration</th>
+                  <th className="px-6 py-4">Plays</th>
+                  <th className="px-6 py-4">Likes</th>
+                  <th className="px-6 py-4">Actions</th>
+                </tr>
+              </thead>
+              <tbody>
+                {songs.map((song, index) => (
+                  <tr
+                    key={song.id}
+                    className="border-t border-slate-700 hover:bg-slate-700/30 transition-colors group"
+                  >
+                    <td className="px-6 py-4 text-slate-400">{index + 1}</td>
+                    <td className="px-6 py-4">
+                      <div className="flex items-center gap-3">
+                        <img
+                          src={song.imageUrl}
+                          alt={song.title}
+                          className="w-12 h-12 rounded-lg object-cover"
+                        />
+                        <div>
+                          <h4 className="text-white font-medium">{song.title}</h4>
+                          <p className="text-sm text-slate-400">{song.persona || 'Instrumental'}</p>
+                        </div>
+                      </div>
+                    </td>
+                    <td className="px-6 py-4 text-slate-300">{song.style}</td>
+                    <td className="px-6 py-4 text-slate-300">
+                      {Math.floor(song.duration / 60)}:{(song.duration % 60).toString().padStart(2, '0')}
+                    </td>
+                    <td className="px-6 py-4 text-slate-300">{song.plays.toLocaleString()}</td>
+                    <td className="px-6 py-4 text-slate-300">{song.likes}</td>
+                    <td className="px-6 py-4">
+                      <div className="flex items-center gap-2">
+                        <button
+                          onClick={() => handlePlaySong(song)}
+                          className="p-2 text-slate-400 hover:text-white transition-colors"
+                        >
+                          <Play className="w-4 h-4" />
+                        </button>
+                        <button className="p-2 text-slate-400 hover:text-pink-500 transition-colors">
+                          <Heart className="w-4 h-4" />
+                        </button>
+                        <button className="p-2 text-slate-400 hover:text-white transition-colors">
+                          <Share2 className="w-4 h-4" />
+                        </button>
+                        <button className="p-2 text-slate-400 hover:text-red-500 transition-colors">
+                          <Trash2 className="w-4 h-4" />
+                        </button>
+                      </div>
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        )}
+      </div>
+    </div>
+  );
+};
+
+export default Library;
