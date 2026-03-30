@@ -87,46 +87,47 @@ const Explore = ({ setCurrentSong }) => {
         ) : (
           <div className="grid grid-cols-4 gap-6">
             {songs.map((song) => (
-            <div
-              key={song.id}
-              className="group bg-slate-800/50 rounded-2xl overflow-hidden border border-slate-700 hover:border-pink-500/50 transition-all duration-300"
-            >
-              <div className="relative">
-                <img
-                  src={song.imageUrl}
-                  alt={song.title}
-                  className="w-full h-48 object-cover group-hover:scale-110 transition-transform duration-300"
-                />
-                <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/20 to-transparent" />
-                <button
-                  onClick={() => setCurrentSong(song)}
-                  className="absolute top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2 w-14 h-14 bg-gradient-to-r from-pink-500 to-orange-500 rounded-full flex items-center justify-center opacity-0 group-hover:opacity-100 transition-all duration-300 hover:scale-110"
-                >
-                  <Play className="w-6 h-6 text-white ml-1" fill="white" />
-                </button>
-              </div>
-              <div className="p-4">
-                <h3 className="text-white font-semibold mb-1 truncate">{song.title}</h3>
-                <p className="text-sm text-slate-400 mb-2">by {song.artist}</p>
-                <p className="text-xs text-slate-500 mb-3 truncate">{song.style}</p>
-                <div className="flex items-center justify-between">
-                  <div className="flex items-center gap-3 text-xs text-slate-500">
-                    <span>{(song.plays / 1000).toFixed(1)}K plays</span>
-                    <span>{song.likes} likes</span>
-                  </div>
-                  <div className="flex items-center gap-2">
-                    <button className="text-slate-400 hover:text-pink-500 transition-colors">
-                      <Heart className="w-4 h-4" />
-                    </button>
-                    <button className="text-slate-400 hover:text-white transition-colors">
-                      <Share2 className="w-4 h-4" />
-                    </button>
+              <div
+                key={song.id}
+                className="group bg-slate-800/50 rounded-2xl overflow-hidden border border-slate-700 hover:border-pink-500/50 transition-all duration-300"
+              >
+                <div className="relative">
+                  <img
+                    src={song.imageUrl}
+                    alt={song.title}
+                    className="w-full h-48 object-cover group-hover:scale-110 transition-transform duration-300"
+                  />
+                  <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/20 to-transparent" />
+                  <button
+                    onClick={() => handlePlaySong(song)}
+                    className="absolute top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2 w-14 h-14 bg-gradient-to-r from-pink-500 to-orange-500 rounded-full flex items-center justify-center opacity-0 group-hover:opacity-100 transition-all duration-300 hover:scale-110"
+                  >
+                    <Play className="w-6 h-6 text-white ml-1" fill="white" />
+                  </button>
+                </div>
+                <div className="p-4">
+                  <h3 className="text-white font-semibold mb-1 truncate">{song.title}</h3>
+                  <p className="text-sm text-slate-400 mb-2">by {song.artist || song.userId}</p>
+                  <p className="text-xs text-slate-500 mb-3 truncate">{song.style}</p>
+                  <div className="flex items-center justify-between">
+                    <div className="flex items-center gap-3 text-xs text-slate-500">
+                      <span>{(song.plays / 1000).toFixed(1)}K plays</span>
+                      <span>{song.likes} likes</span>
+                    </div>
+                    <div className="flex items-center gap-2">
+                      <button className="text-slate-400 hover:text-pink-500 transition-colors">
+                        <Heart className="w-4 h-4" />
+                      </button>
+                      <button className="text-slate-400 hover:text-white transition-colors">
+                        <Share2 className="w-4 h-4" />
+                      </button>
+                    </div>
                   </div>
                 </div>
               </div>
-            </div>
-          ))}
-        </div>
+            ))}
+          </div>
+        )}
       </div>
     </div>
   );

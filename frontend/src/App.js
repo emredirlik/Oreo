@@ -10,6 +10,7 @@ import Explore from "./pages/Explore";
 import Radio from "./pages/Radio";
 import Profile from "./pages/Profile";
 import Settings from "./pages/Settings";
+import Studio from "./pages/Studio";
 import { Toaster } from "./components/ui/toaster";
 
 function App() {
@@ -18,21 +19,29 @@ function App() {
   return (
     <div className="App">
       <BrowserRouter>
-        <div className="flex">
-          <Sidebar />
-          <div className="flex-1 ml-64 pb-24">
-            <Routes>
-              <Route path="/" element={<Home setCurrentSong={setCurrentSong} />} />
-              <Route path="/create" element={<Create />} />
-              <Route path="/library" element={<Library setCurrentSong={setCurrentSong} />} />
-              <Route path="/explore" element={<Explore setCurrentSong={setCurrentSong} />} />
-              <Route path="/radio" element={<Radio setCurrentSong={setCurrentSong} />} />
-              <Route path="/profile" element={<Profile />} />
-              <Route path="/settings" element={<Settings />} />
-            </Routes>
-          </div>
-          <MusicPlayer currentSong={currentSong} />
-        </div>
+        <Routes>
+          {/* Studio - Full screen without sidebar */}
+          <Route path="/studio" element={<Studio />} />
+          
+          {/* Other pages with sidebar */}
+          <Route path="*" element={
+            <div className="flex">
+              <Sidebar />
+              <div className="flex-1 ml-64 pb-24">
+                <Routes>
+                  <Route path="/" element={<Home setCurrentSong={setCurrentSong} />} />
+                  <Route path="/create" element={<Create />} />
+                  <Route path="/library" element={<Library setCurrentSong={setCurrentSong} />} />
+                  <Route path="/explore" element={<Explore setCurrentSong={setCurrentSong} />} />
+                  <Route path="/radio" element={<Radio setCurrentSong={setCurrentSong} />} />
+                  <Route path="/profile" element={<Profile />} />
+                  <Route path="/settings" element={<Settings />} />
+                </Routes>
+              </div>
+              <MusicPlayer currentSong={currentSong} />
+            </div>
+          } />
+        </Routes>
         <Toaster />
       </BrowserRouter>
     </div>
