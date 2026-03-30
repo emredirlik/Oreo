@@ -34,6 +34,18 @@ const CreateNew = () => {
   const [uploadedVoice, setUploadedVoice] = useState(null);
   const [useVoiceClone, setUseVoiceClone] = useState(false);
   const [voiceVerified, setVoiceVerified] = useState(false);
+  
+  // Advanced v5.5+ Features
+  const [seedNumber, setSeedNumber] = useState('');
+  const [selectedLanguage, setSelectedLanguage] = useState('en');
+  const [vocalCharacter, setVocalCharacter] = useState('auto');
+  const [emotionWhisper, setEmotionWhisper] = useState(0);
+  const [emotionShout, setEmotionShout] = useState(0);
+  const [emotionJoy, setEmotionJoy] = useState(50);
+  const [harmonyEnabled, setHarmonyEnabled] = useState(true);
+  const [remixMode, setRemixMode] = useState(false);
+  const [remixGenre, setRemixGenre] = useState('');
+  const [vibeTransferSong, setVibeTransferSong] = useState(null);
 
   const generateRandomLyrics = () => {
     const templates = [
@@ -635,6 +647,158 @@ Your chorus lyrics..."
 
                 {showAdvancedSettings && (
                   <div className="space-y-6">
+                    {/* Language Selection */}
+                    <div>
+                      <label className="block text-sm font-semibold text-white mb-2">Language</label>
+                      <select
+                        value={selectedLanguage}
+                        onChange={(e) => setSelectedLanguage(e.target.value)}
+                        className="w-full px-4 py-3 bg-white/5 border border-white/10 rounded-lg text-white outline-none focus:border-white/30"
+                      >
+                        <option value="en">English</option>
+                        <option value="tr">Turkish (Türkçe)</option>
+                        <option value="es">Spanish (Español)</option>
+                        <option value="fr">French (Français)</option>
+                        <option value="de">German (Deutsch)</option>
+                        <option value="it">Italian (Italiano)</option>
+                        <option value="pt">Portuguese (Português)</option>
+                        <option value="ja">Japanese (日本語)</option>
+                        <option value="ko">Korean (한국어)</option>
+                        <option value="zh">Chinese (中文)</option>
+                        <option value="ar">Arabic (العربية)</option>
+                        <option value="hi">Hindi (हिन्दी)</option>
+                      </select>
+                      <p className="text-xs text-white/50 mt-1">50+ languages supported</p>
+                    </div>
+
+                    {/* Vocal Character */}
+                    {!instrumental && (
+                      <div>
+                        <label className="block text-sm font-semibold text-white mb-2">Vocal Character</label>
+                        <div className="grid grid-cols-4 gap-2">
+                          {['auto', 'male', 'female', 'choir'].map((char) => (
+                            <button
+                              key={char}
+                              onClick={() => setVocalCharacter(char)}
+                              className={`px-3 py-2 rounded-lg text-xs font-semibold capitalize transition-all ${
+                                vocalCharacter === char
+                                  ? 'bg-gradient-to-r from-pink-500 to-purple-500 text-white'
+                                  : 'bg-white/5 text-white/70 hover:bg-white/10'
+                              }`}
+                            >
+                              {char}
+                            </button>
+                          ))}
+                        </div>
+                      </div>
+                    )}
+
+                    {/* Emotion Controls */}
+                    {!instrumental && (
+                      <div className="space-y-4">
+                        <p className="text-sm font-semibold text-white">Emotion Controls</p>
+                        
+                        {/* Whisper */}
+                        <div>
+                          <div className="flex items-center justify-between mb-2">
+                            <label className="text-xs text-white">Whisper</label>
+                            <span className="text-xs text-white/70">{emotionWhisper}%</span>
+                          </div>
+                          <input
+                            type="range"
+                            min="0"
+                            max="100"
+                            value={emotionWhisper}
+                            onChange={(e) => setEmotionWhisper(parseInt(e.target.value))}
+                            className="w-full h-1 bg-white/10 rounded-full accent-blue-500"
+                          />
+                        </div>
+
+                        {/* Shout */}
+                        <div>
+                          <div className="flex items-center justify-between mb-2">
+                            <label className="text-xs text-white">Shout</label>
+                            <span className="text-xs text-white/70">{emotionShout}%</span>
+                          </div>
+                          <input
+                            type="range"
+                            min="0"
+                            max="100"
+                            value={emotionShout}
+                            onChange={(e) => setEmotionShout(parseInt(e.target.value))}
+                            className="w-full h-1 bg-white/10 rounded-full accent-red-500"
+                          />
+                        </div>
+
+                        {/* Joy */}
+                        <div>
+                          <div className="flex items-center justify-between mb-2">
+                            <label className="text-xs text-white">Joy</label>
+                            <span className="text-xs text-white/70">{emotionJoy}%</span>
+                          </div>
+                          <input
+                            type="range"
+                            min="0"
+                            max="100"
+                            value={emotionJoy}
+                            onChange={(e) => setEmotionJoy(parseInt(e.target.value))}
+                            className="w-full h-1 bg-white/10 rounded-full accent-yellow-500"
+                          />
+                        </div>
+
+                        {/* Harmony */}
+                        <label className="flex items-center gap-2 text-white/70 cursor-pointer">
+                          <input
+                            type="checkbox"
+                            checked={harmonyEnabled}
+                            onChange={(e) => setHarmonyEnabled(e.target.checked)}
+                            className="w-4 h-4 rounded accent-pink-500"
+                          />
+                          <span className="text-xs">Enable Harmony (Background Vocals)</span>
+                        </label>
+                      </div>
+                    )}
+
+                    {/* Seed Control */}
+                    <div>
+                      <label className="block text-sm font-semibold text-white mb-2">
+                        Seed Number
+                        <span className="ml-2 text-xs text-white/50">(For consistent variations)</span>
+                      </label>
+                      <input
+                        type="text"
+                        value={seedNumber}
+                        onChange={(e) => setSeedNumber(e.target.value)}
+                        placeholder="e.g., 12345"
+                        className="w-full px-4 py-3 bg-white/5 border border-white/10 rounded-lg text-white placeholder:text-white/30 outline-none focus:border-white/30"
+                      />
+                      <p className="text-xs text-white/50 mt-1">Same seed = similar results across generations</p>
+                    </div>
+
+                    {/* Remix Mode */}
+                    <div>
+                      <label className="flex items-center gap-2 text-white cursor-pointer mb-3">
+                        <input
+                          type="checkbox"
+                          checked={remixMode}
+                          onChange={(e) => setRemixMode(e.target.checked)}
+                          className="w-4 h-4 rounded accent-pink-500"
+                        />
+                        <span className="text-sm font-semibold">Remix Mode</span>
+                        <span className="text-xs bg-gradient-to-r from-pink-500 to-purple-500 text-white px-2 py-0.5 rounded-full ml-1">NEW</span>
+                      </label>
+                      
+                      {remixMode && (
+                        <input
+                          type="text"
+                          value={remixGenre}
+                          onChange={(e) => setRemixGenre(e.target.value)}
+                          placeholder="e.g., Transform to Heavy Metal"
+                          className="w-full px-4 py-3 bg-white/5 border border-white/10 rounded-lg text-white placeholder:text-white/30 outline-none focus:border-white/30"
+                        />
+                      )}
+                    </div>
+
                     {/* Style Influence */}
                     <div>
                       <div className="flex items-center justify-between mb-2">
