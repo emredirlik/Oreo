@@ -1,7 +1,8 @@
 import React, { useState, useEffect } from 'react';
-import { Grid, List, Play, Heart, Share2, MoreVertical, Trash2, Loader2 } from 'lucide-react';
+import { Grid, List, Play, Heart, Share2, MoreVertical, Trash2, Loader2, Plus, Sparkles, Mic } from 'lucide-react';
 import { songsAPI } from '../services/api';
 import { toast } from '../hooks/use-toast';
+import { Button } from '../components/ui/button';
 
 const Library = ({ setCurrentSong }) => {
   const [viewMode, setViewMode] = useState('grid');
@@ -55,6 +56,36 @@ const Library = ({ setCurrentSong }) => {
         variant: 'destructive'
       });
     }
+  };
+
+  const handleExtend = async (songId, e) => {
+    e.stopPropagation();
+    toast({
+      title: '🎵 Extending song...',
+      description: 'Adding 30 more seconds to your track',
+    });
+    // TODO: Implement extend API call
+    // const result = await songsAPI.extend(songId);
+  };
+
+  const handleRemaster = async (songId, e) => {
+    e.stopPropagation();
+    toast({
+      title: '✨ Remastering...',
+      description: 'Improving audio quality with AI',
+    });
+    // TODO: Implement remaster API call
+    // const result = await songsAPI.remaster(songId);
+  };
+
+  const handleCover = async (songId, e) => {
+    e.stopPropagation();
+    toast({
+      title: '🎤 Creating cover...',
+      description: 'Generating a new version with different vocals',
+    });
+    // TODO: Implement cover API call
+    // const result = await songsAPI.cover(songId);
   };
 
   if (loading) {
@@ -123,6 +154,38 @@ const Library = ({ setCurrentSong }) => {
                 <div className="p-4">
                   <h3 className="text-white font-semibold mb-1 truncate">{song.title}</h3>
                   <p className="text-sm text-slate-400 mb-3 truncate">{song.style}</p>
+                  
+                  {/* Action Buttons */}
+                  <div className="flex items-center gap-2 mb-3">
+                    <Button
+                      onClick={(e) => handleExtend(song.id, e)}
+                      size="sm"
+                      variant="outline"
+                      className="flex-1 bg-white/5 border-white/10 text-white hover:bg-white/10 text-xs"
+                    >
+                      <Plus className="w-3 h-3 mr-1" />
+                      Extend
+                    </Button>
+                    <Button
+                      onClick={(e) => handleRemaster(song.id, e)}
+                      size="sm"
+                      variant="outline"
+                      className="flex-1 bg-white/5 border-white/10 text-white hover:bg-white/10 text-xs"
+                    >
+                      <Sparkles className="w-3 h-3 mr-1" />
+                      Remaster
+                    </Button>
+                    <Button
+                      onClick={(e) => handleCover(song.id, e)}
+                      size="sm"
+                      variant="outline"
+                      className="flex-1 bg-white/5 border-white/10 text-white hover:bg-white/10 text-xs"
+                    >
+                      <Mic className="w-3 h-3 mr-1" />
+                      Cover
+                    </Button>
+                  </div>
+                  
                   <div className="flex items-center justify-between text-xs text-slate-500">
                     <span>{song.plays.toLocaleString()} plays</span>
                     <span>{song.likes} likes</span>

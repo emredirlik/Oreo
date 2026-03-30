@@ -149,38 +149,53 @@ Watch this story unfold`
       });
       
       // Poll for completion
-      const pollInterval = setInterval(async () => {
-        try {
-          const status = await songsAPI.getStatus(response.id);
+      const pollForStatus = async (songId) => {
+        for (let attempt = 0; attempt < 24; attempt++) {
+          await new Promise(resolve => setTimeout(resolve, 5000)); // Wait 5 seconds
           
-          if (status.status === 'completed') {
-            clearInterval(pollInterval);
-            setIsGenerating(false);
+          try {
+            const status = await songsAPI.getStatus(songId);
+            console.log('Poll attempt', attempt + 1, 'Status:', status);
             
-            setGeneratedSongs(prev => [status, ...prev]);
-            
-            toast({
-              title: '✅ Songs ready!',
-              description: 'Your creations are complete'
-            });
-          } else if (status.status === 'failed') {
-            clearInterval(pollInterval);
-            setIsGenerating(false);
-            toast({
-              title: 'Generation failed',
-              description: 'Please try again',
-              variant: 'destructive'
-            });
+            if (status.status === 'completed') {
+              setIsGenerating(false);
+              
+              // Add song to generated songs list
+              setGeneratedSongs(prev => {
+                console.log('Adding song to list:', status);
+                return [status, ...prev];
+              });
+              
+              toast({
+                title: '✅ Songs ready!',
+                description: 'Your creations are complete'
+              });
+              return;
+            } else if (status.status === 'failed') {
+              setIsGenerating(false);
+              toast({
+                title: 'Generation failed',
+                description: 'Please try again',
+                variant: 'destructive'
+              });
+              return;
+            }
+          } catch (error) {
+            console.error('Poll error:', error);
           }
-        } catch (error) {
-          console.error('Poll error:', error);
         }
-      }, 5000);
-      
-      setTimeout(() => {
-        clearInterval(pollInterval);
+        
+        // Timeout after 24 attempts (2 minutes)
         setIsGenerating(false);
-      }, 120000);
+        toast({
+          title: 'Generation timeout',
+          description: 'Check Library for your songs',
+          variant: 'destructive'
+        });
+      };
+      
+      // Start polling
+      pollForStatus(response.id);
       
     } catch (error) {
       setIsGenerating(false);
