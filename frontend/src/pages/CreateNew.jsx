@@ -1,5 +1,5 @@
 import React, { useState, useRef } from 'react';
-import { Sparkles, Music, Plus, Upload, Mic, X, Play, Download, Share2, MoreVertical, Wand2, Volume2, ChevronDown, Info } from 'lucide-react';
+import { Sparkles, Music, Plus, Upload, Mic, X, Play, Download, Share2, MoreVertical, Wand2, Volume2, ChevronDown, Info, UserCircle } from 'lucide-react';
 import { Button } from '../components/ui/button';
 import { Textarea } from '../components/ui/textarea';
 import { toast } from '../hooks/use-toast';
@@ -13,6 +13,7 @@ const CreateNew = () => {
   const [isGenerating, setIsGenerating] = useState(false);
   const [generatedSongs, setGeneratedSongs] = useState([]);
   const fileInputRef = useRef(null);
+  const voiceInputRef = useRef(null);
   
   // Custom mode settings
   const [lyrics, setLyrics] = useState('');
@@ -28,6 +29,11 @@ const CreateNew = () => {
   const [audioInfluence, setAudioInfluence] = useState(25);
   const [uploadedAudio, setUploadedAudio] = useState(null);
   const [showAdvancedSettings, setShowAdvancedSettings] = useState(false);
+  
+  // v5.5 Voice Cloning
+  const [uploadedVoice, setUploadedVoice] = useState(null);
+  const [useVoiceClone, setUseVoiceClone] = useState(false);
+  const [voiceVerified, setVoiceVerified] = useState(false);
 
   const generateRandomLyrics = () => {
     const templates = [
@@ -101,6 +107,49 @@ Watch this story unfold`
         title: '🎵 Audio uploaded',
         description: `${file.name} - Influence: ${audioInfluence}%`
       });
+    }
+  };
+
+  const handleVoiceUpload = (e) => {
+    const file = e.target.files[0];
+    if (file) {
+      if (file.size > 10 * 1024 * 1024) {
+        toast({
+          title: 'File too large',
+          description: 'Voice file must be under 10MB',
+          variant: 'destructive'
+        });
+        return;
+      }
+      
+      // Check if audio format
+      const validFormats = ['audio/wav', 'audio/mp3', 'audio/mpeg', 'audio/m4a'];
+      if (!validFormats.includes(file.type) && !file.name.match(/\.(wav|mp3|m4a)$/i)) {
+        toast({
+          title: 'Invalid format',
+          description: 'Please upload WAV, MP3, or M4A file',
+          variant: 'destructive'
+        });
+        return;
+      }
+      
+      setUploadedVoice(file);
+      setUseVoiceClone(true);
+      
+      // Simulate verification
+      toast({
+        title: '🎤 Voice sample uploaded',
+        description: 'Please verify ownership by recording a phrase',
+      });
+      
+      // Auto verify after 2 seconds (mock)
+      setTimeout(() => {
+        setVoiceVerified(true);
+        toast({
+          title: '✅ Voice verified!',
+          description: 'Your voice profile is ready to use',
+        });
+      }, 2000);
     }
   };
 
@@ -427,6 +476,107 @@ Your chorus lyrics..."
                   </div>
                 </div>
               </div>
+
+              {/* v5.5 Voice Cloning */}
+              {modelVersion === 'v5.5' && !instrumental && (
+                <div className="bg-black/20 backdrop-blur-md rounded-2xl border border-white/10 p-6">
+                  <div className="flex items-center justify-between mb-4">
+                    <div className="flex items-center gap-2">
+                      <UserCircle className="w-5 h-5 text-pink-400" />
+                      <label className="text-sm font-semibold text-white">
+                        Voice Cloning
+                        <span className="ml-2 text-xs bg-gradient-to-r from-pink-500 to-purple-500 text-white px-2 py-0.5 rounded-full">v5.5 NEW</span>
+                      </label>
+                    </div>
+                    <label className="flex items-center gap-2 cursor-pointer">
+                      <input
+                        type="checkbox"
+                        checked={useVoiceClone}
+                        onChange={(e) => {
+                          setUseVoiceClone(e.target.checked);
+                          if (!e.target.checked) {
+                            setUploadedVoice(null);
+                            setVoiceVerified(false);
+                          }
+                        }}
+                        className="w-4 h-4 rounded accent-pink-500"
+                      />
+                      <span className="text-sm text-white/70">Use my voice</span>
+                    </label>
+                  </div>
+
+                  {useVoiceClone && (
+                    <div className="space-y-4">
+                      <p className="text-xs text-white/60">
+                        Upload a clean singing sample (30-60s, WAV/MP3/M4A). Your voice will be cloned for this generation.
+                      </p>
+                      
+                      {!uploadedVoice ? (
+                        <button
+                          onClick={() => voiceInputRef.current?.click()}
+                          className="w-full px-4 py-8 border-2 border-dashed border-white/20 rounded-lg hover:border-pink-500/50 transition-all flex flex-col items-center gap-3 group"
+                        >
+                          <Mic className="w-8 h-8 text-white/40 group-hover:text-pink-400 transition-colors" />
+                          <span className="text-sm text-white/60 group-hover:text-white transition-colors">
+                            Click to upload voice sample
+                          </span>
+                          <span className="text-xs text-white/40">
+                            WAV, MP3, or M4A • Max 10MB
+                          </span>
+                        </button>
+                      ) : (
+                        <div className="p-4 bg-white/5 rounded-lg border border-white/10">
+                          <div className="flex items-center justify-between mb-2">
+                            <div className="flex items-center gap-3">
+                              <div className={`w-10 h-10 rounded-full flex items-center justify-center ${
+                                voiceVerified ? 'bg-green-500/20' : 'bg-pink-500/20'
+                              }`}>
+                                <Mic className={`w-5 h-5 ${voiceVerified ? 'text-green-400' : 'text-pink-400'}`} />
+                              </div>
+                              <div>
+                                <p className="text-sm font-medium text-white">{uploadedVoice.name}</p>
+                                <p className="text-xs text-white/50">
+                                  {voiceVerified ? (
+                                    <span className="text-green-400">✓ Verified & Ready</span>
+                                  ) : (
+                                    <span className="text-yellow-400">⏳ Verifying...</span>
+                                  )}
+                                </p>
+                              </div>
+                            </div>
+                            <button
+                              onClick={() => {
+                                setUploadedVoice(null);
+                                setVoiceVerified(false);
+                              }}
+                              className="p-2 text-white/60 hover:text-red-400 transition-colors"
+                            >
+                              <X className="w-4 h-4" />
+                            </button>
+                          </div>
+                          
+                          {voiceVerified && (
+                            <div className="mt-3 pt-3 border-t border-white/10">
+                              <p className="text-xs text-white/60 mb-2">Voice influence: 85%</p>
+                              <div className="w-full h-1 bg-white/10 rounded-full overflow-hidden">
+                                <div className="h-full w-[85%] bg-gradient-to-r from-pink-500 to-purple-500" />
+                              </div>
+                            </div>
+                          )}
+                        </div>
+                      )}
+                      
+                      <input
+                        ref={voiceInputRef}
+                        type="file"
+                        accept="audio/wav,audio/mp3,audio/mpeg,audio/m4a"
+                        onChange={handleVoiceUpload}
+                        className="hidden"
+                      />
+                    </div>
+                  )}
+                </div>
+              )}
 
               {/* Advanced Settings */}
               <div className="bg-black/20 backdrop-blur-md rounded-2xl border border-white/10 p-6">

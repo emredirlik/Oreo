@@ -10,7 +10,7 @@ import Explore from "./pages/Explore";
 import Radio from "./pages/Radio";
 import Profile from "./pages/Profile";
 import Settings from "./pages/Settings";
-import Studio from "./pages/Studio";
+import StudioFunctional from "./pages/StudioFunctional";
 import AITools from "./pages/AITools";
 import Distribution from "./pages/Distribution";
 import { Toaster } from "./components/ui/toaster";
@@ -23,7 +23,7 @@ function App() {
       <BrowserRouter>
         <Routes>
           {/* Studio - Full screen without sidebar */}
-          <Route path="/studio" element={<Studio />} />
+          <Route path="/studio" element={<StudioFunctional />} />
           
           {/* Other pages with sidebar */}
           <Route path="*" element={
