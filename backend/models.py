@@ -28,9 +28,20 @@ class SongCreate(BaseModel):
     prompt: Optional[str] = None
     lyrics: Optional[str] = None
     style: str
+    excludeStyles: Optional[str] = None
     instrumental: bool = False
     persona: Optional[str] = None
     title: Optional[str] = None
+    # v5.5 Advanced Settings
+    modelVersion: Optional[str] = "v5.5"
+    styleInfluence: Optional[int] = 50
+    weirdness: Optional[int] = 60
+    audioInfluence: Optional[int] = 25
+    vocalGender: Optional[str] = "auto"
+    generateCount: Optional[int] = 2
+    # Files (will be handled separately)
+    vocalCloneFile: Optional[str] = None
+    referenceAudio: Optional[str] = None
 
 class SongResponse(BaseModel):
     id: str

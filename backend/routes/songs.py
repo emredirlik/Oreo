@@ -74,7 +74,7 @@ async def poll_task_completion(song_id: str, task_id: str):
 @router.post("/generate", response_model=SongResponse)
 async def generate_song(song_data: SongCreate, background_tasks: BackgroundTasks):
     """
-    Generate a new song using Suno API
+    Generate a new song using Suno API with v5.5 features
     """
     try:
         # Determine prompt based on mode
@@ -85,17 +85,29 @@ async def generate_song(song_data: SongCreate, background_tasks: BackgroundTasks
             prompt = song_data.prompt or "Custom song"
             lyrics = song_data.lyrics if not song_data.instrumental else None
         
-        # Call Suno API
+        # Call Suno API with v5.5 parameters
         result = suno_client.generate_song(
             prompt=prompt,
             lyrics=lyrics,
             style=song_data.style,
+            exclude_styles=song_data.excludeStyles or "",
             instrumental=song_data.instrumental,
-            title=song_data.title
+            title=song_data.title,
+            model_version=song_data.modelVersion or "v5.5",
+            style_influence=song_data.styleInfluence or 50,
+            weirdness=song_data.weirdness or 60,
+            audio_influence=song_data.audioInfluence or 25,
+            vocal_gender=song_data.vocalGender or "auto",
+            generate_count=song_data.generateCount or 2
         )
         
         if not result["success"]:
-            raise HTTPException(status_code=500, detail=f"Failed to generate song: {result.get('error')}")
+            error_msg = result.get('error', 'Unknown error')
+            logger.error(f"Suno API error: {error_msg}")
+            raise HTTPException(
+                status_code=500, 
+                detail=f"Failed to generate song: {error_msg}"
+            )
         
         # Create song record in database
         song = Song(
@@ -107,7 +119,7 @@ async def generate_song(song_data: SongCreate, background_tasks: BackgroundTasks
             instrumental=song_data.instrumental,
             taskId=result["taskId"],
             status="processing",
-            imageUrl="https://images.unsplash.com/photo-1511379938547-c1f69419868d?w=400&h=400&fit=crop"  # Default image
+            imageUrl="https://images.unsplash.com/photo-1511379938547-c1f69419868d?w=400&h=400&fit=crop"
         )
         
         await songs_collection.insert_one(song.dict())
@@ -115,13 +127,16 @@ async def generate_song(song_data: SongCreate, background_tasks: BackgroundTasks
         # Start background polling task
         background_tasks.add_task(poll_task_completion, song.id, result["taskId"])
         
+        count = result.get("count", 1)
         return SongResponse(
             id=song.id,
             taskId=result["taskId"],
             status="processing",
-            message="Song generation started. This may take 30-60 seconds."
+            message=f"Generating {count} song(s) with v5.5. This may take 30-90 seconds."
         )
         
+    except HTTPException:
+        raise
     except Exception as e:
         logger.error(f"Error generating song: {str(e)}")
         raise HTTPException(status_code=500, detail=str(e))

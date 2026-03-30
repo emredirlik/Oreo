@@ -15,38 +15,87 @@ class SunoAPIClient:
             "Content-Type": "application/json"
         }
     
-    def generate_song(self, prompt: str, lyrics: Optional[str] = None, 
-                     style: str = "", instrumental: bool = False,
-                     title: Optional[str] = None) -> Dict:
+    def generate_song(self, 
+                     prompt: str = None,
+                     lyrics: Optional[str] = None, 
+                     style: str = "",
+                     exclude_styles: str = "",
+                     instrumental: bool = False,
+                     title: Optional[str] = None,
+                     model_version: str = "v5.5",
+                     style_influence: int = 50,
+                     weirdness: int = 60,
+                     audio_influence: int = 25,
+                     vocal_gender: str = "auto",
+                     generate_count: int = 2) -> Dict:
         """
-        Generate a song using Suno API
+        Generate a song using Suno API with v5.5 features
         """
         try:
             endpoint = f"{self.base_url}/api/v1/generate"
             
-            # Build payload based on mode
+            # Map model version to API format
+            model_map = {
+                "v2": "V2",
+                "v3": "V3",
+                "v3.5": "V3_5",
+                "v4": "V4",
+                "v5": "V5",
+                "v5.5": "V5_5"
+            }
+            api_model = model_map.get(model_version.lower(), "V5_5")
+            
+            # Build payload
             if lyrics:
                 # Custom mode with lyrics
                 payload = {
                     "customMode": True,
-                    "prompt": lyrics,  # lyrics as prompt in custom mode
+                    "prompt": lyrics,
                     "style": style,
                     "title": title or "Custom Song",
                     "instrumental": instrumental,
-                    "model": "V4_5ALL",
-                    "callBackUrl": "https://httpbin.org/post"  # Dummy callback URL
+                    "model": api_model,
+                    "callBackUrl": "https://httpbin.org/post"
                 }
             else:
-                # Simple mode with description
+                # Simple mode
                 payload = {
                     "customMode": False,
                     "prompt": prompt,
+                    "style": style,
                     "instrumental": instrumental,
-                    "model": "V4_5ALL",
-                    "callBackUrl": "https://httpbin.org/post"  # Dummy callback URL
+                    "model": api_model,
+                    "callBackUrl": "https://httpbin.org/post"
                 }
             
-            logger.info(f"Sending request to Suno API: {payload}")
+            # Add v5.5 advanced parameters if supported by API
+            # Note: These may not all be supported by the unofficial API
+            # but we'll include them for future compatibility
+            advanced_params = {
+                "styleInfluence": style_influence / 100.0,  # Convert to 0-1 range
+                "weirdness": weirdness / 100.0,
+                "audioInfluence": audio_influence / 100.0,
+                "vocalGender": vocal_gender,
+                "count": generate_count
+            }
+            
+            # Only add if values are non-default
+            if style_influence != 50:
+                payload["styleInfluence"] = advanced_params["styleInfluence"]
+            if weirdness != 60:
+                payload["weirdness"] = advanced_params["weirdness"]
+            if audio_influence != 25:
+                payload["audioInfluence"] = advanced_params["audioInfluence"]
+            if vocal_gender != "auto":
+                payload["vocalGender"] = vocal_gender
+            if generate_count > 1:
+                payload["count"] = generate_count
+            
+            # Exclude styles (negative prompting)
+            if exclude_styles:
+                payload["negativePrompt"] = exclude_styles
+            
+            logger.info(f"Sending v5.5 request to Suno API: {payload}")
             response = requests.post(endpoint, json=payload, headers=self.headers, timeout=30)
             response.raise_for_status()
             
@@ -54,7 +103,6 @@ class SunoAPIClient:
             logger.info(f"Suno API response: {result}")
             
             # Extract task ID from response
-            # Response format may vary, adjust based on actual API response
             if "data" in result:
                 if isinstance(result["data"], list) and len(result["data"]) > 0:
                     task_id = result["data"][0].get("id") or result["data"][0].get("task_id")
@@ -65,14 +113,22 @@ class SunoAPIClient:
             else:
                 task_id = result.get("id") or result.get("task_id") or result.get("taskId")
             
+            # If multiple songs requested, we might get multiple task IDs
+            # For now, return the first one
+            if isinstance(task_id, list):
+                task_id = task_id[0]
+            
             return {
                 "success": True,
                 "taskId": task_id,
-                "data": result
+                "data": result,
+                "count": generate_count
             }
             
         except requests.exceptions.RequestException as e:
             logger.error(f"Error calling Suno API: {str(e)}")
+            if hasattr(e, 'response') and e.response is not None:
+                logger.error(f"Response body: {e.response.text}")
             return {
                 "success": False,
                 "error": str(e)
@@ -136,7 +192,7 @@ class SunoAPIClient:
         # Normalize status values
         if status in ["success", "completed", "complete"]:
             status = "completed"
-        elif status in ["processing", "pending", "in_progress"]:
+        elif status in ["processing", "pending", "in_progress", "queued"]:
             status = "processing"
         elif status in ["failed", "error"]:
             status = "failed"
