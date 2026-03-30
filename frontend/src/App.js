@@ -4,7 +4,7 @@ import { BrowserRouter, Routes, Route } from "react-router-dom";
 import Sidebar from "./components/Sidebar";
 import MusicPlayer from "./components/MusicPlayer";
 import Home from "./pages/Home";
-import Create from "./pages/Create";
+import CreateNew from "./pages/CreateNew";
 import Library from "./pages/Library";
 import Explore from "./pages/Explore";
 import Radio from "./pages/Radio";
@@ -32,7 +32,7 @@ function App() {
               <div className="flex-1 ml-64 pb-24">
                 <Routes>
                   <Route path="/" element={<Home setCurrentSong={setCurrentSong} />} />
-                  <Route path="/create" element={<Create />} />
+                  <Route path="/create" element={<CreateNew />} />
                   <Route path="/ai-tools" element={<AITools />} />
                   <Route path="/distribution" element={<Distribution />} />
                   <Route path="/library" element={<Library setCurrentSong={setCurrentSong} />} />
