@@ -142,60 +142,75 @@ Watch this story unfold`
       };
       
       const response = await songsAPI.generate(songData);
+      const songId = response.id;
       
       toast({
         title: '🎵 Generating 2 versions',
         description: 'Your songs will be ready in 30-60 seconds'
       });
       
-      // Poll for completion
-      const pollForStatus = async (songId) => {
-        for (let attempt = 0; attempt < 24; attempt++) {
-          await new Promise(resolve => setTimeout(resolve, 5000)); // Wait 5 seconds
-          
-          try {
-            const status = await songsAPI.getStatus(songId);
-            console.log('Poll attempt', attempt + 1, 'Status:', status);
-            
-            if (status.status === 'completed') {
-              setIsGenerating(false);
-              
-              // Add song to generated songs list
-              setGeneratedSongs(prev => {
-                console.log('Adding song to list:', status);
-                return [status, ...prev];
-              });
-              
-              toast({
-                title: '✅ Songs ready!',
-                description: 'Your creations are complete'
-              });
-              return;
-            } else if (status.status === 'failed') {
-              setIsGenerating(false);
-              toast({
-                title: 'Generation failed',
-                description: 'Please try again',
-                variant: 'destructive'
-              });
-              return;
-            }
-          } catch (error) {
-            console.error('Poll error:', error);
-          }
+      // Start polling immediately
+      let attempts = 0;
+      const maxAttempts = 24;
+      
+      const checkStatus = async () => {
+        if (attempts >= maxAttempts) {
+          setIsGenerating(false);
+          toast({
+            title: 'Generation timeout',
+            description: 'Check Library for your songs',
+            variant: 'destructive'
+          });
+          return;
         }
         
-        // Timeout after 24 attempts (2 minutes)
-        setIsGenerating(false);
-        toast({
-          title: 'Generation timeout',
-          description: 'Check Library for your songs',
-          variant: 'destructive'
-        });
+        attempts++;
+        
+        try {
+          const status = await songsAPI.getStatus(songId);
+          console.log('Poll attempt', attempts, 'Status:', status);
+          
+          if (status.status === 'completed') {
+            setIsGenerating(false);
+            
+            // Force state update
+            const newSong = {
+              ...status,
+              id: status.id || songId,
+              title: status.title || customTitle || 'Untitled Song',
+              imageUrl: status.imageUrl || 'https://images.unsplash.com/photo-1511379938547-c1f69419868d?w=500&h=300&fit=crop',
+              audioUrl: status.audioUrl || ''
+            };
+            
+            setGeneratedSongs(prevSongs => {
+              console.log('Adding song to list:', newSong);
+              return [newSong, ...prevSongs];
+            });
+            
+            toast({
+              title: '✅ Songs ready!',
+              description: 'Your creations are complete'
+            });
+          } else if (status.status === 'failed') {
+            setIsGenerating(false);
+            toast({
+              title: 'Generation failed',
+              description: 'Please try again',
+              variant: 'destructive'
+            });
+          } else {
+            // Continue polling
+            setTimeout(checkStatus, 5000);
+          }
+        } catch (error) {
+          console.error('Poll error:', error);
+          // Continue polling even on error
+          setTimeout(checkStatus, 5000);
+        }
       };
       
-      // Start polling
-      pollForStatus(response.id);
+      // Start first check after 5 seconds
+      setTimeout(checkStatus, 5000);
       
     } catch (error) {
       setIsGenerating(false);
