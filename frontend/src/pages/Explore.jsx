@@ -1,15 +1,49 @@
-import React, { useState } from 'react';
-import { Play, Heart, Share2, TrendingUp, Clock, Flame } from 'lucide-react';
-import { mockExploreSongs } from '../mockData';
+import React, { useState, useEffect } from 'react';
+import { Play, Heart, Share2, TrendingUp, Clock, Flame, Loader2 } from 'lucide-react';
+import { exploreAPI, songsAPI } from '../services/api';
 
 const Explore = ({ setCurrentSong }) => {
   const [activeTab, setActiveTab] = useState('trending');
+  const [songs, setSongs] = useState([]);
+  const [loading, setLoading] = useState(true);
 
   const tabs = [
     { id: 'trending', label: 'Trending', icon: TrendingUp },
     { id: 'hot', label: 'Hot Right Now', icon: Flame },
     { id: 'recent', label: 'Recent', icon: Clock }
   ];
+
+  useEffect(() => {
+    loadSongs();
+  }, [activeTab]);
+
+  const loadSongs = async () => {
+    try {
+      setLoading(true);
+      let data;
+      if (activeTab === 'trending') {
+        data = await exploreAPI.getTrending();
+      } else if (activeTab === 'hot') {
+        data = await exploreAPI.getHot();
+      } else {
+        data = await exploreAPI.getRecent();
+      }
+      setSongs(data);
+    } catch (error) {
+      console.error('Error loading songs:', error);
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const handlePlaySong = async (song) => {
+    setCurrentSong(song);
+    try {
+      await songsAPI.play(song.id);
+    } catch (error) {
+      console.error('Error tracking play:', error);
+    }
+  };
 
   return (
     <div className="min-h-screen bg-gradient-to-br from-slate-950 via-slate-900 to-slate-950">
@@ -42,8 +76,17 @@ const Explore = ({ setCurrentSong }) => {
         </div>
 
         {/* Songs Grid */}
-        <div className="grid grid-cols-4 gap-6">
-          {mockExploreSongs.map((song) => (
+        {loading ? (
+          <div className="flex justify-center items-center py-20">
+            <Loader2 className="w-12 h-12 text-pink-500 animate-spin" />
+          </div>
+        ) : songs.length === 0 ? (
+          <div className="text-center py-20">
+            <p className="text-slate-400 text-lg">No songs found</p>
+          </div>
+        ) : (
+          <div className="grid grid-cols-4 gap-6">
+            {songs.map((song) => (
             <div
               key={song.id}
               className="group bg-slate-800/50 rounded-2xl overflow-hidden border border-slate-700 hover:border-pink-500/50 transition-all duration-300"

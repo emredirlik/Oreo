@@ -1,14 +1,69 @@
-import React, { useState } from 'react';
-import { Grid, List, Play, Heart, Share2, MoreVertical, Trash2 } from 'lucide-react';
-import { mockSongs } from '../mockData';
+import React, { useState, useEffect } from 'react';
+import { Grid, List, Play, Heart, Share2, MoreVertical, Trash2, Loader2 } from 'lucide-react';
+import { songsAPI } from '../services/api';
+import { toast } from '../hooks/use-toast';
 
 const Library = ({ setCurrentSong }) => {
   const [viewMode, setViewMode] = useState('grid');
-  const [songs, setSongs] = useState(mockSongs);
+  const [songs, setSongs] = useState([]);
+  const [loading, setLoading] = useState(true);
 
-  const handlePlaySong = (song) => {
-    setCurrentSong(song);
+  useEffect(() => {
+    loadSongs();
+  }, []);
+
+  const loadSongs = async () => {
+    try {
+      setLoading(true);
+      const data = await songsAPI.getAll();
+      setSongs(data);
+    } catch (error) {
+      console.error('Error loading songs:', error);
+      toast({
+        title: 'Error',
+        description: 'Failed to load songs',
+        variant: 'destructive'
+      });
+    } finally {
+      setLoading(false);
+    }
   };
+
+  const handlePlaySong = async (song) => {
+    setCurrentSong(song);
+    try {
+      await songsAPI.play(song.id);
+    } catch (error) {
+      console.error('Error tracking play:', error);
+    }
+  };
+
+  const handleDelete = async (songId, e) => {
+    e.stopPropagation();
+    try {
+      await songsAPI.delete(songId);
+      setSongs(songs.filter(s => s.id !== songId));
+      toast({
+        title: 'Song Deleted',
+        description: 'Song has been removed from your library',
+      });
+    } catch (error) {
+      console.error('Error deleting song:', error);
+      toast({
+        title: 'Error',
+        description: 'Failed to delete song',
+        variant: 'destructive'
+      });
+    }
+  };
+
+  if (loading) {
+    return (
+      <div className="min-h-screen bg-gradient-to-br from-slate-950 via-slate-900 to-slate-950 flex items-center justify-center">
+        <Loader2 className="w-12 h-12 text-pink-500 animate-spin" />
+      </div>
+    );
+  }
 
   return (
     <div className="min-h-screen bg-gradient-to-br from-slate-950 via-slate-900 to-slate-950">
@@ -133,7 +188,10 @@ const Library = ({ setCurrentSong }) => {
                         <button className="p-2 text-slate-400 hover:text-white transition-colors">
                           <Share2 className="w-4 h-4" />
                         </button>
-                        <button className="p-2 text-slate-400 hover:text-red-500 transition-colors">
+                        <button
+                          onClick={(e) => handleDelete(song.id, e)}
+                          className="p-2 text-slate-400 hover:text-red-500 transition-colors"
+                        >
                           <Trash2 className="w-4 h-4" />
                         </button>
                       </div>

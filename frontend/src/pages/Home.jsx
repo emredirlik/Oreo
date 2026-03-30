@@ -1,16 +1,50 @@
-import React, { useState } from 'react';
-import { Sparkles, TrendingUp, Clock, Music2 } from 'lucide-react';
-import { mockSongs, mockExploreSongs } from '../mockData';
+import React, { useState, useEffect } from 'react';
+import { Sparkles, TrendingUp, Clock, Music2, Loader2 } from 'lucide-react';
+import { songsAPI, exploreAPI } from '../services/api';
 import { useNavigate } from 'react-router-dom';
 
 const Home = ({ setCurrentSong }) => {
   const navigate = useNavigate();
-  const recentSongs = mockSongs.slice(0, 3);
-  const trendingSongs = mockExploreSongs.slice(0, 4);
+  const [recentSongs, setRecentSongs] = useState([]);
+  const [trendingSongs, setTrendingSongs] = useState([]);
+  const [loading, setLoading] = useState(true);
 
-  const handlePlaySong = (song) => {
-    setCurrentSong(song);
+  useEffect(() => {
+    loadData();
+  }, []);
+
+  const loadData = async () => {
+    try {
+      setLoading(true);
+      const [recent, trending] = await Promise.all([
+        songsAPI.getAll(),
+        exploreAPI.getTrending(4)
+      ]);
+      setRecentSongs(recent.slice(0, 3));
+      setTrendingSongs(trending);
+    } catch (error) {
+      console.error('Error loading data:', error);
+    } finally {
+      setLoading(false);
+    }
   };
+
+  const handlePlaySong = async (song) => {
+    setCurrentSong(song);
+    try {
+      await songsAPI.play(song.id);
+    } catch (error) {
+      console.error('Error tracking play:', error);
+    }
+  };
+
+  if (loading) {
+    return (
+      <div className="min-h-screen bg-gradient-to-br from-slate-950 via-slate-900 to-slate-950 flex items-center justify-center">
+        <Loader2 className="w-12 h-12 text-pink-500 animate-spin" />
+      </div>
+    );
+  }
 
   return (
     <div className="min-h-screen bg-gradient-to-br from-slate-950 via-slate-900 to-slate-950">

@@ -15,7 +15,7 @@ const Create = () => {
   const [selectedPersona, setSelectedPersona] = useState(null);
   const [isGenerating, setIsGenerating] = useState(false);
 
-  const handleGenerate = () => {
+  const handleGenerate = async () => {
     if (mode === 'simple' && !prompt.trim()) {
       toast({
         title: 'Prompt Required',
@@ -25,14 +25,84 @@ const Create = () => {
       return;
     }
 
-    setIsGenerating(true);
-    setTimeout(() => {
-      setIsGenerating(false);
+    if (mode === 'custom' && !lyrics.trim() && !isInstrumental) {
       toast({
-        title: 'Song Generated! 🎵',
-        description: 'Your song has been created successfully',
+        title: 'Lyrics Required',
+        description: 'Please enter lyrics or enable instrumental mode',
+        variant: 'destructive'
       });
-    }, 3000);
+      return;
+    }
+
+    setIsGenerating(true);
+    
+    try {
+      const { songsAPI } = await import('../services/api');
+      
+      const songData = {
+        mode,
+        prompt: mode === 'simple' ? prompt : null,
+        lyrics: mode === 'custom' && !isInstrumental ? lyrics : null,
+        style,
+        instrumental: isInstrumental,
+        persona: selectedPersona,
+        title: null
+      };
+
+      const response = await songsAPI.generate(songData);
+      
+      toast({
+        title: 'Song Generation Started! 🎵',
+        description: response.message || 'Your song is being generated. This may take 30-60 seconds.',
+      });
+
+      // Poll for status
+      const pollStatus = setInterval(async () => {
+        try {
+          const statusResponse = await songsAPI.getStatus(response.id);
+          
+          if (statusResponse.status === 'completed') {
+            clearInterval(pollStatus);
+            setIsGenerating(false);
+            toast({
+              title: 'Song Ready! ✅',
+              description: 'Your song has been generated successfully. Check your Library!',
+            });
+            // Clear form
+            setPrompt('');
+            setLyrics('');
+            setStyle('');
+          } else if (statusResponse.status === 'failed') {
+            clearInterval(pollStatus);
+            setIsGenerating(false);
+            toast({
+              title: 'Generation Failed',
+              description: 'Sorry, something went wrong. Please try again.',
+              variant: 'destructive'
+            });
+          }
+        } catch (error) {
+          console.error('Error polling status:', error);
+        }
+      }, 5000);
+
+      // Stop polling after 2 minutes
+      setTimeout(() => {
+        clearInterval(pollStatus);
+        if (isGenerating) {
+          setIsGenerating(false);
+        }
+      }, 120000);
+
+    } catch (error) {
+      setIsGenerating(false);
+      console.error('Error generating song:', error);
+      toast({
+        title: 'Error',
+        description: error.response?.data?.detail || 'Failed to generate song. Please try again.',
+        variant: 'destructive'
+      });
+    }
   };
 
   return (
