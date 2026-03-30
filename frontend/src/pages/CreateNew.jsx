@@ -1,28 +1,123 @@
 import React, { useState, useRef } from 'react';
-import { Sparkles, Music, Plus, Upload, Mic, X, Play, Download, Share2, MoreVertical, Copy, Scissors, RefreshCw } from 'lucide-react';
+import { Sparkles, Music, Plus, Upload, Mic, X, Play, Download, Share2, MoreVertical, Wand2, Volume2, ChevronDown, Info } from 'lucide-react';
 import { Button } from '../components/ui/button';
 import { Textarea } from '../components/ui/textarea';
 import { toast } from '../hooks/use-toast';
 import { songsAPI } from '../services/api';
+import { Slider } from '../components/ui/slider';
+import { Tabs, TabsContent, TabsList, TabsTrigger } from '../components/ui/tabs';
 
 const CreateNew = () => {
+  const [mode, setMode] = useState('simple'); // 'simple' or 'custom'
   const [prompt, setPrompt] = useState('');
-  const [showAdvanced, setShowAdvanced] = useState(false);
   const [isGenerating, setIsGenerating] = useState(false);
   const [generatedSongs, setGeneratedSongs] = useState([]);
+  const fileInputRef = useRef(null);
   
-  // Advanced settings
+  // Custom mode settings
   const [lyrics, setLyrics] = useState('');
   const [style, setStyle] = useState('');
+  const [excludeStyles, setExcludeStyles] = useState('');
   const [instrumental, setInstrumental] = useState(false);
   const [modelVersion, setModelVersion] = useState('v5.5');
   const [customTitle, setCustomTitle] = useState('');
   
+  // Advanced v5.5 settings
+  const [styleInfluence, setStyleInfluence] = useState(50);
+  const [weirdness, setWeirdness] = useState(60);
+  const [audioInfluence, setAudioInfluence] = useState(25);
+  const [uploadedAudio, setUploadedAudio] = useState(null);
+  const [showAdvancedSettings, setShowAdvancedSettings] = useState(false);
+
+  const generateRandomLyrics = () => {
+    const templates = [
+      `[Verse 1]
+Walking down the street
+Feeling the rhythm in my feet
+Every moment feels so sweet
+Life is our melody
+
+[Chorus]
+We're dancing in the moonlight
+Everything feels so right
+Together through the night
+Our hearts are shining bright
+
+[Verse 2]
+Memories we create
+Love that we celebrate
+It's never too late
+To make our dreams come true
+
+[Chorus]
+We're dancing in the moonlight
+Everything feels so right
+Together through the night
+Our hearts are shining bright`,
+      `[Verse]
+Lost in the city lights
+Chasing endless nights
+Finding who we are
+Underneath the stars
+
+[Pre-Chorus]
+Can you feel it now?
+We're breaking through somehow
+
+[Chorus]
+This is our moment
+This is our time
+Writing our story
+Line by line
+
+[Bridge]
+No looking back
+We're on the right track
+The future's ours to hold
+Watch this story unfold`
+    ];
+    
+    const randomLyrics = templates[Math.floor(Math.random() * templates.length)];
+    setLyrics(randomLyrics);
+    toast({
+      title: '✨ Random lyrics generated',
+      description: 'Feel free to edit them!'
+    });
+  };
+
+  const handleAudioUpload = (e) => {
+    const file = e.target.files[0];
+    if (file) {
+      if (file.size > 10 * 1024 * 1024) {
+        toast({
+          title: 'File too large',
+          description: 'Audio file must be under 10MB',
+          variant: 'destructive'
+        });
+        return;
+      }
+      setUploadedAudio(file);
+      toast({
+        title: '🎵 Audio uploaded',
+        description: `${file.name} - Influence: ${audioInfluence}%`
+      });
+    }
+  };
+
   const handleGenerate = async () => {
-    if (!prompt.trim() && !showAdvanced) {
+    if (mode === 'simple' && !prompt.trim()) {
       toast({
         title: 'Enter a prompt',
         description: 'Describe the song you want to create',
+        variant: 'destructive'
+      });
+      return;
+    }
+    
+    if (mode === 'custom' && !lyrics.trim() && !instrumental) {
+      toast({
+        title: 'Add lyrics or enable instrumental',
+        description: 'Custom mode requires either lyrics or instrumental mode',
         variant: 'destructive'
       });
       return;
@@ -32,15 +127,17 @@ const CreateNew = () => {
     
     try {
       const songData = {
-        mode: showAdvanced ? 'custom' : 'simple',
-        prompt: showAdvanced ? null : prompt,
-        lyrics: showAdvanced && !instrumental ? lyrics : null,
-        style: showAdvanced ? style : prompt,
+        mode,
+        prompt: mode === 'simple' ? prompt : null,
+        lyrics: mode === 'custom' && !instrumental ? lyrics : null,
+        style: mode === 'custom' ? style : prompt,
+        excludeStyles: mode === 'custom' ? excludeStyles : null,
         instrumental,
-        title: customTitle,
+        title: customTitle || null,
         modelVersion,
-        styleInfluence: 50,
-        weirdness: 60,
+        styleInfluence,
+        weirdness,
+        audioInfluence,
         generateCount: 2
       };
       
@@ -60,7 +157,6 @@ const CreateNew = () => {
             clearInterval(pollInterval);
             setIsGenerating(false);
             
-            // Add to generated songs
             setGeneratedSongs(prev => [status, ...prev]);
             
             toast({
@@ -81,7 +177,6 @@ const CreateNew = () => {
         }
       }, 5000);
       
-      // Timeout after 2 minutes
       setTimeout(() => {
         clearInterval(pollInterval);
         setIsGenerating(false);
@@ -98,21 +193,6 @@ const CreateNew = () => {
     }
   };
   
-  const handleExtend = (songId) => {
-    toast({ title: '🎵 Extend', description: 'Extending song...' });
-    // TODO: Implement extend API
-  };
-  
-  const handleRemaster = (songId) => {
-    toast({ title: '✨ Remaster', description: 'Remastering audio...' });
-    // TODO: Implement remaster API
-  };
-  
-  const handleCover = (songId) => {
-    toast({ title: '🎤 Cover', description: 'Creating cover version...' });
-    // TODO: Implement cover API
-  };
-  
   return (
     <div className="min-h-screen" style={{
       background: 'linear-gradient(135deg, #8B4513 0%, #800020 25%, #4B0082 50%, #191970 75%, #000000 100%)'
@@ -120,46 +200,81 @@ const CreateNew = () => {
       <div className="max-w-7xl mx-auto px-8 py-16">
         {/* Header */}
         <div className="text-center mb-12">
-          <h1 className="text-6xl font-bold text-white mb-4" style={{ letterSpacing: '-0.02em' }}>
+          <h1 className="text-4xl sm:text-5xl lg:text-6xl font-bold text-white mb-4" style={{ letterSpacing: '-0.02em' }}>
             Make any song you
             <br />
             can imagine
           </h1>
-          <p className="text-xl text-white/80 mb-12">
+          <p className="text-lg text-white/80 mb-12">
             Start with a simple prompt or dive into our pro editing tools,
             <br />
             your next track is just a step away
           </p>
           
-          {/* Main Input */}
-          <div className="max-w-3xl mx-auto relative">
-            <div className="bg-black/20 backdrop-blur-md rounded-2xl border border-white/10 p-6">
-              <input
-                type="text"
-                value={prompt}
-                onChange={(e) => setPrompt(e.target.value)}
-                placeholder="Chat to make music"
-                className="w-full bg-transparent text-white text-lg placeholder:text-white/40 outline-none mb-4"
-                onKeyDown={(e) => e.key === 'Enter' && !e.shiftKey && handleGenerate()}
-              />
-              
-              <div className="flex items-center justify-between">
-                <button
-                  onClick={() => setShowAdvanced(!showAdvanced)}
-                  className="flex items-center gap-2 px-4 py-2 text-white/70 hover:text-white transition-colors"
-                >
-                  {showAdvanced ? <X className="w-4 h-4" /> : <Plus className="w-4 h-4" />}
-                  <span className="text-sm">Advanced</span>
-                </button>
+          {/* Mode Selector - Simple vs Custom */}
+          <div className="max-w-3xl mx-auto mb-6">
+            <div className="flex items-center justify-center gap-4 mb-6">
+              <button
+                onClick={() => setMode('simple')}
+                className={`px-8 py-3 rounded-full font-semibold transition-all ${
+                  mode === 'simple'
+                    ? 'bg-white text-black'
+                    : 'bg-white/10 text-white hover:bg-white/20'
+                }`}
+              >
+                Simple
+              </button>
+              <button
+                onClick={() => setMode('custom')}
+                className={`px-8 py-3 rounded-full font-semibold transition-all ${
+                  mode === 'custom'
+                    ? 'bg-white text-black'
+                    : 'bg-white/10 text-white hover:bg-white/20'
+                }`}
+              >
+                Custom
+              </button>
+            </div>
+          </div>
+
+          {/* Simple Mode */}
+          {mode === 'simple' && (
+            <div className="max-w-3xl mx-auto">
+              <div className="bg-black/20 backdrop-blur-md rounded-2xl border border-white/10 p-6">
+                <Textarea
+                  value={prompt}
+                  onChange={(e) => setPrompt(e.target.value)}
+                  placeholder="Describe your song... (e.g., 'upbeat pop song about summer love')"
+                  className="w-full bg-transparent text-white text-lg placeholder:text-white/40 outline-none border-none resize-none min-h-[100px] mb-4"
+                  onKeyDown={(e) => {
+                    if (e.key === 'Enter' && e.metaKey && !isGenerating) {
+                      handleGenerate();
+                    }
+                  }}
+                />
                 
-                <div className="flex items-center gap-3">
-                  <button className="p-2 text-white/70 hover:text-white transition-colors">
-                    <Upload className="w-5 h-5" />
-                  </button>
+                <div className="flex items-center justify-between">
+                  <div className="flex items-center gap-3">
+                    <button
+                      onClick={() => fileInputRef.current?.click()}
+                      className="flex items-center gap-2 px-4 py-2 text-white/70 hover:text-white transition-colors text-sm"
+                    >
+                      <Upload className="w-4 h-4" />
+                      Upload Audio
+                    </button>
+                    <input
+                      ref={fileInputRef}
+                      type="file"
+                      accept="audio/*"
+                      onChange={handleAudioUpload}
+                      className="hidden"
+                    />
+                  </div>
+                  
                   <Button
                     onClick={handleGenerate}
                     disabled={isGenerating}
-                    className="px-6 py-3 bg-gradient-to-r from-pink-500 to-red-500 hover:from-pink-600 hover:to-red-600 text-white font-semibold rounded-full"
+                    className="px-8 py-3 bg-gradient-to-r from-pink-500 to-red-500 hover:from-pink-600 hover:to-red-600 text-white font-semibold rounded-full"
                   >
                     {isGenerating ? (
                       <>
@@ -176,57 +291,38 @@ const CreateNew = () => {
                 </div>
               </div>
             </div>
-            
-            {/* Advanced Panel */}
-            {showAdvanced && (
-              <div className="mt-4 bg-black/20 backdrop-blur-md rounded-2xl border border-white/10 p-6 space-y-4">
-                <div className="grid grid-cols-2 gap-4">
-                  <div>
-                    <label className="block text-sm text-white/70 mb-2">Title (optional)</label>
-                    <input
-                      type="text"
-                      value={customTitle}
-                      onChange={(e) => setCustomTitle(e.target.value)}
-                      placeholder="Song title"
-                      className="w-full px-4 py-2 bg-white/5 border border-white/10 rounded-lg text-white placeholder:text-white/30 outline-none focus:border-white/30"
-                    />
-                  </div>
-                  <div>
-                    <label className="block text-sm text-white/70 mb-2">Model</label>
-                    <select
-                      value={modelVersion}
-                      onChange={(e) => setModelVersion(e.target.value)}
-                      className="w-full px-4 py-2 bg-white/5 border border-white/10 rounded-lg text-white outline-none focus:border-white/30"
-                    >
-                      <option value="v5.5">V5.5 (Latest)</option>
-                      <option value="v5">V5</option>
-                      <option value="v4">V4</option>
-                    </select>
-                  </div>
+          )}
+
+          {/* Custom Mode */}
+          {mode === 'custom' && (
+            <div className="max-w-4xl mx-auto space-y-4">
+              {/* Lyrics Section */}
+              <div className="bg-black/20 backdrop-blur-md rounded-2xl border border-white/10 p-6">
+                <div className="flex items-center justify-between mb-4">
+                  <label className="text-sm font-semibold text-white">Lyrics</label>
+                  <button
+                    onClick={generateRandomLyrics}
+                    className="flex items-center gap-2 px-4 py-2 bg-gradient-to-r from-purple-500 to-pink-500 hover:from-purple-600 hover:to-pink-600 text-white text-sm font-semibold rounded-full transition-all"
+                  >
+                    <Wand2 className="w-4 h-4" />
+                    Make Random Lyrics
+                  </button>
                 </div>
                 
-                <div>
-                  <label className="block text-sm text-white/70 mb-2">Lyrics</label>
-                  <Textarea
-                    value={lyrics}
-                    onChange={(e) => setLyrics(e.target.value)}
-                    placeholder="[Verse]\nYour lyrics here...\n\n[Chorus]\nChorus lyrics..."
-                    className="min-h-[120px] bg-white/5 border-white/10 text-white placeholder:text-white/30"
-                  />
-                </div>
+                <Textarea
+                  value={lyrics}
+                  onChange={(e) => setLyrics(e.target.value)}
+                  placeholder="[Verse]
+Write your lyrics here...
+Use [Verse], [Chorus], [Bridge] tags
+
+[Chorus]
+Your chorus lyrics..."
+                  className="min-h-[200px] bg-white/5 border-white/10 text-white placeholder:text-white/30 font-mono text-sm"
+                  disabled={instrumental}
+                />
                 
-                <div>
-                  <label className="block text-sm text-white/70 mb-2">Style</label>
-                  <input
-                    type="text"
-                    value={style}
-                    onChange={(e) => setStyle(e.target.value)}
-                    placeholder="Pop, Upbeat, Electronic"
-                    className="w-full px-4 py-2 bg-white/5 border border-white/10 rounded-lg text-white placeholder:text-white/30 outline-none focus:border-white/30"
-                  />
-                </div>
-                
-                <label className="flex items-center gap-2 text-white/70 cursor-pointer">
+                <label className="flex items-center gap-2 text-white/70 cursor-pointer mt-4">
                   <input
                     type="checkbox"
                     checked={instrumental}
@@ -236,66 +332,236 @@ const CreateNew = () => {
                   <span className="text-sm">Instrumental (no vocals)</span>
                 </label>
               </div>
-            )}
-          </div>
+
+              {/* Style & Metadata */}
+              <div className="bg-black/20 backdrop-blur-md rounded-2xl border border-white/10 p-6">
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mb-4">
+                  <div>
+                    <label className="block text-sm font-semibold text-white mb-2">Style of Music</label>
+                    <input
+                      type="text"
+                      value={style}
+                      onChange={(e) => setStyle(e.target.value)}
+                      placeholder="e.g., Upbeat Pop, Electronic, Jazz"
+                      className="w-full px-4 py-3 bg-white/5 border border-white/10 rounded-lg text-white placeholder:text-white/30 outline-none focus:border-white/30"
+                    />
+                  </div>
+                  
+                  <div>
+                    <label className="block text-sm font-semibold text-white mb-2">Title (optional)</label>
+                    <input
+                      type="text"
+                      value={customTitle}
+                      onChange={(e) => setCustomTitle(e.target.value)}
+                      placeholder="Song title"
+                      className="w-full px-4 py-3 bg-white/5 border border-white/10 rounded-lg text-white placeholder:text-white/30 outline-none focus:border-white/30"
+                    />
+                  </div>
+                </div>
+
+                {/* Exclude Styles (Negative Prompt) */}
+                <div className="mb-4">
+                  <label className="block text-sm font-semibold text-white mb-2">
+                    Exclude Styles
+                    <span className="ml-2 text-xs text-white/50">(Negative Prompt)</span>
+                  </label>
+                  <input
+                    type="text"
+                    value={excludeStyles}
+                    onChange={(e) => setExcludeStyles(e.target.value)}
+                    placeholder="e.g., Heavy Metal, Rap"
+                    className="w-full px-4 py-3 bg-white/5 border border-white/10 rounded-lg text-white placeholder:text-white/30 outline-none focus:border-white/30"
+                  />
+                </div>
+
+                {/* Model Version */}
+                <div>
+                  <label className="block text-sm font-semibold text-white mb-2">Model Version</label>
+                  <div className="flex items-center gap-2">
+                    {['v3.5', 'v4', 'v5', 'v5.5'].map((version) => (
+                      <button
+                        key={version}
+                        onClick={() => setModelVersion(version)}
+                        className={`px-4 py-2 rounded-lg text-sm font-semibold transition-all ${
+                          modelVersion === version
+                            ? 'bg-gradient-to-r from-pink-500 to-purple-500 text-white'
+                            : 'bg-white/5 text-white/70 hover:bg-white/10'
+                        }`}
+                      >
+                        {version}
+                        {version === 'v5.5' && (
+                          <span className="ml-1 text-xs bg-green-500 text-white px-1.5 py-0.5 rounded">Latest</span>
+                        )}
+                      </button>
+                    ))}
+                  </div>
+                </div>
+              </div>
+
+              {/* Advanced Settings */}
+              <div className="bg-black/20 backdrop-blur-md rounded-2xl border border-white/10 p-6">
+                <button
+                  onClick={() => setShowAdvancedSettings(!showAdvancedSettings)}
+                  className="flex items-center justify-between w-full mb-4"
+                >
+                  <span className="text-sm font-semibold text-white">Advanced Settings</span>
+                  <ChevronDown className={`w-5 h-5 text-white transition-transform ${showAdvancedSettings ? 'rotate-180' : ''}`} />
+                </button>
+
+                {showAdvancedSettings && (
+                  <div className="space-y-6">
+                    {/* Style Influence */}
+                    <div>
+                      <div className="flex items-center justify-between mb-2">
+                        <label className="text-sm text-white">Style Influence</label>
+                        <span className="text-sm text-white/70">{styleInfluence}%</span>
+                      </div>
+                      <input
+                        type="range"
+                        min="0"
+                        max="100"
+                        value={styleInfluence}
+                        onChange={(e) => setStyleInfluence(parseInt(e.target.value))}
+                        className="w-full h-2 bg-white/10 rounded-full accent-pink-500"
+                      />
+                      <p className="text-xs text-white/50 mt-1">How closely the model follows your style description</p>
+                    </div>
+
+                    {/* Weirdness */}
+                    <div>
+                      <div className="flex items-center justify-between mb-2">
+                        <label className="text-sm text-white">Weirdness</label>
+                        <span className="text-sm text-white/70">{weirdness}%</span>
+                      </div>
+                      <input
+                        type="range"
+                        min="0"
+                        max="100"
+                        value={weirdness}
+                        onChange={(e) => setWeirdness(parseInt(e.target.value))}
+                        className="w-full h-2 bg-white/10 rounded-full accent-purple-500"
+                      />
+                      <p className="text-xs text-white/50 mt-1">Sweet spot: 60-65% for unique results without glitches</p>
+                    </div>
+
+                    {/* Audio Upload & Influence */}
+                    <div>
+                      <div className="flex items-center justify-between mb-2">
+                        <label className="text-sm text-white">Audio Reference</label>
+                        <button
+                          onClick={() => fileInputRef.current?.click()}
+                          className="flex items-center gap-2 px-3 py-1.5 bg-white/5 hover:bg-white/10 rounded-lg text-xs text-white transition-colors"
+                        >
+                          <Upload className="w-3 h-3" />
+                          {uploadedAudio ? uploadedAudio.name : 'Upload'}
+                        </button>
+                      </div>
+                      
+                      {uploadedAudio && (
+                        <>
+                          <div className="flex items-center justify-between mb-2">
+                            <label className="text-sm text-white">Audio Influence</label>
+                            <span className="text-sm text-white/70">{audioInfluence}%</span>
+                          </div>
+                          <input
+                            type="range"
+                            min="0"
+                            max="100"
+                            value={audioInfluence}
+                            onChange={(e) => setAudioInfluence(parseInt(e.target.value))}
+                            className="w-full h-2 bg-white/10 rounded-full accent-cyan-500"
+                          />
+                          <p className="text-xs text-white/50 mt-1">Higher values follow the reference more closely</p>
+                        </>
+                      )}
+                    </div>
+                  </div>
+                )}
+              </div>
+
+              {/* Generate Button */}
+              <div className="flex justify-center">
+                <Button
+                  onClick={handleGenerate}
+                  disabled={isGenerating}
+                  size="lg"
+                  className="px-12 py-6 text-lg bg-gradient-to-r from-pink-500 to-red-500 hover:from-pink-600 hover:to-red-600 text-white font-semibold rounded-full"
+                >
+                  {isGenerating ? (
+                    <>
+                      <Sparkles className="w-5 h-5 mr-2 animate-spin" />
+                      Generating 2 Songs...
+                    </>
+                  ) : (
+                    <>
+                      <Music className="w-5 h-5 mr-2" />
+                      Create
+                    </>
+                  )}
+                </Button>
+              </div>
+            </div>
+          )}
         </div>
         
         {/* Generated Songs */}
         {generatedSongs.length > 0 && (
           <div className="max-w-6xl mx-auto mt-16">
             <h2 className="text-2xl font-bold text-white mb-6">Your Creations</h2>
-            <div className="grid grid-cols-2 gap-6">
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
               {generatedSongs.map((song, index) => (
                 <div key={index} className="bg-black/20 backdrop-blur-md rounded-xl border border-white/10 overflow-hidden hover:border-white/30 transition-all">
-                  <div className="relative">
-                    <img src={song.imageUrl || 'https://images.unsplash.com/photo-1511379938547-c1f69419868d?w=500&h=300&fit=crop'} alt={song.title} className="w-full h-48 object-cover" />
-                    <button className="absolute inset-0 flex items-center justify-center bg-black/40 opacity-0 hover:opacity-100 transition-opacity">
-                      <Play className="w-16 h-16 text-white" fill="white" />
+                  <div className="relative group">
+                    <img 
+                      src={song.imageUrl || 'https://images.unsplash.com/photo-1511379938547-c1f69419868d?w=500&h=300&fit=crop'} 
+                      alt={song.title} 
+                      className="w-full h-48 object-cover" 
+                    />
+                    <button className="absolute inset-0 flex items-center justify-center bg-black/40 opacity-0 group-hover:opacity-100 transition-opacity">
+                      <Play className="w-16 h-16 text-white drop-shadow-lg" fill="white" />
                     </button>
                   </div>
+                  
                   <div className="p-4">
                     <h3 className="text-lg font-semibold text-white mb-2">{song.title || 'Untitled'}</h3>
                     <p className="text-sm text-white/60 mb-4">{song.style || 'Generated song'}</p>
                     
                     {/* Action Buttons */}
-                    <div className="flex items-center gap-2">
+                    <div className="flex items-center gap-2 flex-wrap">
                       <Button
-                        onClick={() => handleExtend(song.id)}
                         size="sm"
                         variant="outline"
-                        className="flex-1 bg-white/5 border-white/10 text-white hover:bg-white/10"
+                        className="flex-1 min-w-[100px] bg-white/5 border-white/10 text-white hover:bg-white/10"
                       >
                         <Plus className="w-3 h-3 mr-1" />
                         Extend
                       </Button>
                       <Button
-                        onClick={() => handleRemaster(song.id)}
                         size="sm"
                         variant="outline"
-                        className="flex-1 bg-white/5 border-white/10 text-white hover:bg-white/10"
+                        className="flex-1 min-w-[100px] bg-white/5 border-white/10 text-white hover:bg-white/10"
                       >
                         <Sparkles className="w-3 h-3 mr-1" />
                         Remaster
                       </Button>
                       <Button
-                        onClick={() => handleCover(song.id)}
                         size="sm"
                         variant="outline"
-                        className="flex-1 bg-white/5 border-white/10 text-white hover:bg-white/10"
+                        className="flex-1 min-w-[100px] bg-white/5 border-white/10 text-white hover:bg-white/10"
                       >
                         <Mic className="w-3 h-3 mr-1" />
                         Cover
                       </Button>
                     </div>
                     
-                    <div className="flex items-center gap-2 mt-3">
+                    <div className="flex items-center gap-2 mt-3 pt-3 border-t border-white/10">
                       <button className="p-2 text-white/60 hover:text-white transition-colors">
                         <Download className="w-4 h-4" />
                       </button>
                       <button className="p-2 text-white/60 hover:text-white transition-colors">
                         <Share2 className="w-4 h-4" />
                       </button>
-                      <button className="p-2 text-white/60 hover:text-white transition-colors">
+                      <button className="p-2 text-white/60 hover:text-white transition-colors ml-auto">
                         <MoreVertical className="w-4 h-4" />
                       </button>
                     </div>
@@ -309,7 +575,7 @@ const CreateNew = () => {
         {/* Media Logos */}
         <div className="mt-24 text-center">
           <p className="text-white/40 text-sm mb-8">Featured in</p>
-          <div className="flex items-center justify-center gap-12 opacity-30">
+          <div className="flex items-center justify-center gap-12 opacity-30 flex-wrap">
             <span className="text-white/60 font-bold text-lg">WIRED</span>
             <span className="text-white/60 font-bold text-lg">billboard</span>
             <span className="text-white/60 font-bold text-lg">COMPLEX</span>

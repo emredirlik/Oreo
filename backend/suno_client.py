@@ -10,6 +10,7 @@ class SunoAPIClient:
     def __init__(self, api_key: str = None):
         self.api_key = api_key or os.getenv('SUNO_API_KEY')
         self.base_url = "https://api.sunoapi.org"
+        self.mock_mode = os.getenv('MOCK_MODE', 'false').lower() == 'true'
         self.headers = {
             "Authorization": f"Bearer {self.api_key}",
             "Content-Type": "application/json"
@@ -31,6 +32,21 @@ class SunoAPIClient:
         """
         Generate a song using Suno API with v5.5 features
         """
+        # Mock mode for testing UI without API credits
+        if self.mock_mode:
+            logger.info("🎭 MOCK MODE: Returning mock song data")
+            mock_task_id = f"mock_{int(time.time() * 1000)}"
+            return {
+                "success": True,
+                "taskId": mock_task_id,
+                "data": {
+                    "id": mock_task_id,
+                    "status": "processing"
+                },
+                "count": generate_count,
+                "mock": True
+            }
+        
         try:
             endpoint = f"{self.base_url}/api/v1/generate"
             
@@ -163,6 +179,21 @@ class SunoAPIClient:
         """
         Get the status of a song generation task
         """
+        # Mock mode returns completed songs instantly
+        if self.mock_mode or task_id.startswith("mock_"):
+            logger.info(f"🎭 MOCK MODE: Returning mock completed song for {task_id}")
+            return {
+                "success": True,
+                "data": {
+                    "status": "completed",
+                    "audioUrl": "https://cdn1.suno.ai/mock_audio.mp3",
+                    "imageUrl": "https://images.unsplash.com/photo-1511379938547-c1f69419868d?w=400&h=400&fit=crop",
+                    "title": "Mock Generated Song",
+                    "duration": 180
+                },
+                "mock": True
+            }
+        
         try:
             # Try different endpoint formats
             endpoints = [
