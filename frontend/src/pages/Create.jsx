@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Sparkles, Music, Mic, Settings2, ChevronDown, Wand2 } from 'lucide-react';
+import { Sparkles, Music, Mic, Settings2, ChevronDown, Wand2, Upload, X, User, FileAudio } from 'lucide-react';
 import { mockPersonas, mockStyles } from '../mockData';
 import { Button } from '../components/ui/button';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '../components/ui/tabs';
@@ -14,6 +14,36 @@ const Create = () => {
   const [isInstrumental, setIsInstrumental] = useState(false);
   const [selectedPersona, setSelectedPersona] = useState(null);
   const [isGenerating, setIsGenerating] = useState(false);
+  
+  // v5.5 features
+  const [vocalCloneFile, setVocalCloneFile] = useState(null);
+  const [referenceAudio, setReferenceAudio] = useState(null);
+  const [useVocalClone, setUseVocalClone] = useState(false);
+  const [useReferenceAudio, setUseReferenceAudio] = useState(false);
+
+  const handleVocalCloneUpload = (e) => {
+    const file = e.target.files[0];
+    if (file) {
+      setVocalCloneFile(file);
+      setUseVocalClone(true);
+      toast({
+        title: 'Voice Uploaded',
+        description: `${file.name} - Ready for vocal cloning`,
+      });
+    }
+  };
+
+  const handleReferenceAudioUpload = (e) => {
+    const file = e.target.files[0];
+    if (file) {
+      setReferenceAudio(file);
+      setUseReferenceAudio(true);
+      toast({
+        title: 'Reference Audio Uploaded',
+        description: `${file.name} - Will use as style reference`,
+      });
+    }
+  };
 
   const handleGenerate = async () => {
     if (mode === 'simple' && !prompt.trim()) {
@@ -175,6 +205,89 @@ const Create = () => {
             {/* Custom Mode */}
             <TabsContent value="custom" className="mt-8">
               <div className="space-y-6">
+                {/* v5.5 Advanced Features */}
+                <div className="bg-gradient-to-r from-pink-500/10 to-orange-500/10 border border-pink-500/30 rounded-2xl p-6">
+                  <div className="flex items-center gap-2 mb-4">
+                    <Sparkles className="w-5 h-5 text-pink-400" />
+                    <h3 className="text-white font-semibold">Suno v5.5 Features</h3>
+                  </div>
+                  
+                  <div className="grid grid-cols-2 gap-4">
+                    {/* Vocal Clone */}
+                    <div className="bg-slate-800/50 rounded-xl p-4 border border-slate-700">
+                      <div className="flex items-center gap-2 mb-3">
+                        <User className="w-4 h-4 text-pink-400" />
+                        <h4 className="text-sm font-semibold text-white">Vocal Clone</h4>
+                      </div>
+                      <p className="text-xs text-slate-400 mb-3">Upload your voice sample to clone vocals</p>
+                      
+                      {vocalCloneFile ? (
+                        <div className="flex items-center justify-between bg-slate-900 rounded-lg p-2">
+                          <div className="flex items-center gap-2">
+                            <FileAudio className="w-4 h-4 text-pink-400" />
+                            <span className="text-xs text-slate-300 truncate">{vocalCloneFile.name}</span>
+                          </div>
+                          <button
+                            onClick={() => { setVocalCloneFile(null); setUseVocalClone(false); }}
+                            className="text-slate-400 hover:text-red-400"
+                          >
+                            <X className="w-4 h-4" />
+                          </button>
+                        </div>
+                      ) : (
+                        <label className="block">
+                          <input
+                            type="file"
+                            accept="audio/*"
+                            onChange={handleVocalCloneUpload}
+                            className="hidden"
+                          />
+                          <div className="border-2 border-dashed border-slate-600 rounded-lg p-4 text-center cursor-pointer hover:border-pink-500 transition-colors">
+                            <Upload className="w-6 h-6 text-slate-400 mx-auto mb-2" />
+                            <span className="text-xs text-slate-400">Click to upload voice</span>
+                          </div>
+                        </label>
+                      )}
+                    </div>
+
+                    {/* Reference Audio */}
+                    <div className="bg-slate-800/50 rounded-xl p-4 border border-slate-700">
+                      <div className="flex items-center gap-2 mb-3">
+                        <Music className="w-4 h-4 text-orange-400" />
+                        <h4 className="text-sm font-semibold text-white">Reference Audio</h4>
+                      </div>
+                      <p className="text-xs text-slate-400 mb-3">Upload reference for style matching</p>
+                      
+                      {referenceAudio ? (
+                        <div className="flex items-center justify-between bg-slate-900 rounded-lg p-2">
+                          <div className="flex items-center gap-2">
+                            <FileAudio className="w-4 h-4 text-orange-400" />
+                            <span className="text-xs text-slate-300 truncate">{referenceAudio.name}</span>
+                          </div>
+                          <button
+                            onClick={() => { setReferenceAudio(null); setUseReferenceAudio(false); }}
+                            className="text-slate-400 hover:text-red-400"
+                          >
+                            <X className="w-4 h-4" />
+                          </button>
+                        </div>
+                      ) : (
+                        <label className="block">
+                          <input
+                            type="file"
+                            accept="audio/*"
+                            onChange={handleReferenceAudioUpload}
+                            className="hidden"
+                          />
+                          <div className="border-2 border-dashed border-slate-600 rounded-lg p-4 text-center cursor-pointer hover:border-orange-500 transition-colors">
+                            <Upload className="w-6 h-6 text-slate-400 mx-auto mb-2" />
+                            <span className="text-xs text-slate-400">Click to upload audio</span>
+                          </div>
+                        </label>
+                      )}
+                    </div>
+                  </div>
+                </div>
                 {/* Lyrics */}
                 <div className="bg-slate-800/50 rounded-2xl p-8 border border-slate-700">
                   <div className="flex items-center justify-between mb-3">
