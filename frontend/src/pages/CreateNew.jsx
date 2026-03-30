@@ -110,6 +110,51 @@ Watch this story unfold`
     }
   };
 
+  const handleDownloadSong = async (song) => {
+    try {
+      const audioUrl = song.audioUrl || 'https://www.soundhelix.com/examples/mp3/SoundHelix-Song-1.mp3';
+      const response = await fetch(audioUrl);
+      const blob = await response.blob();
+      const url = window.URL.createObjectURL(blob);
+      const link = document.createElement('a');
+      link.href = url;
+      link.download = `${song.title || 'song'}.mp3`;
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+      window.URL.revokeObjectURL(url);
+      
+      toast({
+        title: '⬇️ Downloading',
+        description: `${song.title} is downloading...`,
+      });
+    } catch (error) {
+      console.error('Download error:', error);
+      toast({
+        title: 'Download failed',
+        description: 'Unable to download this song',
+        variant: 'destructive'
+      });
+    }
+  };
+
+  const handlePlaySong = (song) => {
+    const audio = new Audio(song.audioUrl || 'https://www.soundhelix.com/examples/mp3/SoundHelix-Song-1.mp3');
+    audio.play().catch(err => {
+      console.error('Audio play error:', err);
+      toast({
+        title: 'Playback error',
+        description: 'Unable to play this song',
+        variant: 'destructive'
+      });
+    });
+    
+    toast({
+      title: '▶️ Now playing',
+      description: song.title || 'Untitled',
+    });
+  };
+
   const handleVoiceUpload = (e) => {
     const file = e.target.files[0];
     if (file) {
@@ -697,7 +742,10 @@ Your chorus lyrics..."
                       alt={song.title} 
                       className="w-full h-48 object-cover" 
                     />
-                    <button className="absolute inset-0 flex items-center justify-center bg-black/40 opacity-0 group-hover:opacity-100 transition-opacity">
+                    <button
+                      onClick={() => handlePlaySong(song)}
+                      className="absolute inset-0 flex items-center justify-center bg-black/40 opacity-0 group-hover:opacity-100 transition-opacity"
+                    >
                       <Play className="w-16 h-16 text-white drop-shadow-lg" fill="white" />
                     </button>
                   </div>
@@ -735,7 +783,13 @@ Your chorus lyrics..."
                     </div>
                     
                     <div className="flex items-center gap-2 mt-3 pt-3 border-t border-white/10">
-                      <button className="p-2 text-white/60 hover:text-white transition-colors">
+                      <button
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          handleDownloadSong(song);
+                        }}
+                        className="p-2 text-white/60 hover:text-white transition-colors"
+                      >
                         <Download className="w-4 h-4" />
                       </button>
                       <button className="p-2 text-white/60 hover:text-white transition-colors">

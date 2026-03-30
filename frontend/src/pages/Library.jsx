@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { Grid, List, Play, Heart, Share2, MoreVertical, Trash2, Loader2, Plus, Sparkles, Mic } from 'lucide-react';
+import { Grid, List, Play, Heart, Share2, MoreVertical, Trash2, Loader2, Plus, Sparkles, Mic, Download } from 'lucide-react';
 import { songsAPI } from '../services/api';
 import { toast } from '../hooks/use-toast';
 import { Button } from '../components/ui/button';
@@ -30,12 +30,54 @@ const Library = ({ setCurrentSong }) => {
     }
   };
 
-  const handlePlaySong = async (song) => {
+  const handlePlaySong = (song) => {
+    console.log('Playing song:', song);
     setCurrentSong(song);
+    
+    // Create audio element and play
+    const audio = new Audio(song.audioUrl || 'https://www.soundhelix.com/examples/mp3/SoundHelix-Song-1.mp3');
+    audio.play().catch(err => {
+      console.error('Audio play error:', err);
+      toast({
+        title: 'Playback error',
+        description: 'Unable to play this song',
+        variant: 'destructive'
+      });
+    });
+    
+    toast({
+      title: '▶️ Now playing',
+      description: song.title || 'Mock Generated Song',
+    });
+  };
+
+  const handleDownload = async (song, e) => {
+    e.stopPropagation();
+    
     try {
-      await songsAPI.play(song.id);
+      const audioUrl = song.audioUrl || 'https://www.soundhelix.com/examples/mp3/SoundHelix-Song-1.mp3';
+      const response = await fetch(audioUrl);
+      const blob = await response.blob();
+      const url = window.URL.createObjectURL(blob);
+      const link = document.createElement('a');
+      link.href = url;
+      link.download = `${song.title || 'song'}.mp3`;
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+      window.URL.revokeObjectURL(url);
+      
+      toast({
+        title: '⬇️ Download started',
+        description: `${song.title} is downloading...`,
+      });
     } catch (error) {
-      console.error('Error tracking play:', error);
+      console.error('Download error:', error);
+      toast({
+        title: 'Download failed',
+        description: 'Unable to download this song',
+        variant: 'destructive'
+      });
     }
   };
 
@@ -189,6 +231,24 @@ const Library = ({ setCurrentSong }) => {
                   <div className="flex items-center justify-between text-xs text-slate-500">
                     <span>{song.plays.toLocaleString()} plays</span>
                     <span>{song.likes} likes</span>
+                  </div>
+                  
+                  {/* Download button */}
+                  <div className="mt-3 pt-3 border-t border-slate-700/50 flex items-center gap-2">
+                    <button
+                      onClick={(e) => handleDownload(song, e)}
+                      className="flex-1 flex items-center justify-center gap-2 px-3 py-2 bg-white/5 hover:bg-white/10 rounded-lg text-white/70 hover:text-white transition-colors text-xs"
+                    >
+                      <Download className="w-3 h-3" />
+                      Download
+                    </button>
+                    <button
+                      onClick={(e) => { e.stopPropagation(); /* Share logic */ }}
+                      className="flex-1 flex items-center justify-center gap-2 px-3 py-2 bg-white/5 hover:bg-white/10 rounded-lg text-white/70 hover:text-white transition-colors text-xs"
+                    >
+                      <Share2 className="w-3 h-3" />
+                      Share
+                    </button>
                   </div>
                 </div>
               </div>
