@@ -102,6 +102,15 @@ class SunoAPIClient:
             result = response.json()
             logger.info(f"Suno API response: {result}")
             
+            # Check for API errors
+            if "code" in result and result["code"] != 200:
+                error_msg = result.get("msg", "Unknown error")
+                logger.error(f"Suno API error code {result['code']}: {error_msg}")
+                return {
+                    "success": False,
+                    "error": f"Suno API Error: {error_msg}"
+                }
+            
             # Extract task ID from response
             if "data" in result:
                 if isinstance(result["data"], list) and len(result["data"]) > 0:
@@ -128,10 +137,26 @@ class SunoAPIClient:
         except requests.exceptions.RequestException as e:
             logger.error(f"Error calling Suno API: {str(e)}")
             if hasattr(e, 'response') and e.response is not None:
-                logger.error(f"Response body: {e.response.text}")
+                try:
+                    error_data = e.response.json()
+                    logger.error(f"Response body: {error_data}")
+                    # Handle specific error codes
+                    if error_data.get('code') == 429:
+                        return {
+                            "success": False,
+                            "error": f"Suno API: {error_data.get('msg', 'Insufficient credits')}"
+                        }
+                except:
+                    logger.error(f"Response text: {e.response.text}")
             return {
                 "success": False,
                 "error": str(e)
+            }
+        except Exception as e:
+            logger.error(f"Unexpected error in generate_song: {str(e)}")
+            return {
+                "success": False,
+                "error": f"Unexpected error: {str(e)}"
             }
     
     def get_task_status(self, task_id: str) -> Dict:
