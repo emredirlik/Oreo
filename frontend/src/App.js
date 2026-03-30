@@ -13,6 +13,7 @@ import Settings from "./pages/Settings";
 import StudioFunctional from "./pages/StudioFunctional";
 import AITools from "./pages/AITools";
 import Distribution from "./pages/Distribution";
+import VideoCreator from "./pages/VideoCreator";
 import { Toaster } from "./components/ui/toaster";
 
 function App() {
@@ -34,6 +35,7 @@ function App() {
                   <Route path="/" element={<Home setCurrentSong={setCurrentSong} />} />
                   <Route path="/create" element={<CreateNew />} />
                   <Route path="/ai-tools" element={<AITools />} />
+                  <Route path="/video-creator" element={<VideoCreator />} />
                   <Route path="/distribution" element={<Distribution />} />
                   <Route path="/library" element={<Library setCurrentSong={setCurrentSong} />} />
                   <Route path="/explore" element={<Explore setCurrentSong={setCurrentSong} />} />
