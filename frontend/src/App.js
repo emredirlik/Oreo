@@ -11,6 +11,8 @@ import Radio from "./pages/Radio";
 import Profile from "./pages/Profile";
 import Settings from "./pages/Settings";
 import Studio from "./pages/Studio";
+import AITools from "./pages/AITools";
+import Distribution from "./pages/Distribution";
 import { Toaster } from "./components/ui/toaster";
 
 function App() {
@@ -31,6 +33,8 @@ function App() {
                 <Routes>
                   <Route path="/" element={<Home setCurrentSong={setCurrentSong} />} />
                   <Route path="/create" element={<Create />} />
+                  <Route path="/ai-tools" element={<AITools />} />
+                  <Route path="/distribution" element={<Distribution />} />
                   <Route path="/library" element={<Library setCurrentSong={setCurrentSong} />} />
                   <Route path="/explore" element={<Explore setCurrentSong={setCurrentSong} />} />
                   <Route path="/radio" element={<Radio setCurrentSong={setCurrentSong} />} />

@@ -1,5 +1,5 @@
 import React from 'react';
-import { Home, Music, Library, Radio, Compass, User, Settings, Plus, Layers } from 'lucide-react';
+import { Home, Music, Library, Radio, Compass, User, Settings, Plus, Layers, Sparkles, Globe } from 'lucide-react';
 import { useNavigate, useLocation } from 'react-router-dom';
 
 const Sidebar = () => {
@@ -10,6 +10,8 @@ const Sidebar = () => {
     { icon: Home, label: 'Home', path: '/' },
     { icon: Plus, label: 'Create', path: '/create' },
     { icon: Layers, label: 'Studio', path: '/studio' },
+    { icon: Sparkles, label: 'AI Tools', path: '/ai-tools' },
+    { icon: Globe, label: 'Distribution', path: '/distribution' },
     { icon: Library, label: 'Library', path: '/library' },
     { icon: Compass, label: 'Explore', path: '/explore' },
     { icon: Radio, label: 'Radio', path: '/radio' },
