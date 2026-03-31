@@ -56,42 +56,16 @@ function App() {
                     <Route path="/radio" element={<Radio setCurrentSong={setCurrentSong} />} />
                     <Route path="/pricing" element={<Pricing />} />
                     
-                    {/* Protected pages - Require login */}
-                    <Route path="/create" element={
-                      <ProtectedRoute>
-                        <CreateNew />
-                      </ProtectedRoute>
-                    } />
-                    <Route path="/ai-tools" element={
-                      <ProtectedRoute>
-                        <AITools />
-                      </ProtectedRoute>
-                    } />
-                    <Route path="/video-creator" element={
-                      <ProtectedRoute>
-                        <VideoCreator />
-                      </ProtectedRoute>
-                    } />
-                    <Route path="/video-to-song" element={
-                      <ProtectedRoute>
-                        <VideoToSong />
-                      </ProtectedRoute>
-                    } />
-                    <Route path="/distribution" element={
-                      <ProtectedRoute>
-                        <Distribution />
-                      </ProtectedRoute>
-                    } />
-                    <Route path="/artists" element={
-                      <ProtectedRoute>
-                        <ArtistCreator />
-                      </ProtectedRoute>
-                    } />
-                    <Route path="/library" element={
-                      <ProtectedRoute>
-                        <Library setCurrentSong={setCurrentSong} />
-                      </ProtectedRoute>
-                    } />
+                    {/* Pages visible to all, but actions require login */}
+                    <Route path="/create" element={<CreateNew />} />
+                    <Route path="/ai-tools" element={<AITools />} />
+                    <Route path="/video-creator" element={<VideoCreator />} />
+                    <Route path="/video-to-song" element={<VideoToSong />} />
+                    <Route path="/distribution" element={<Distribution />} />
+                    <Route path="/artists" element={<ArtistCreator />} />
+                    <Route path="/library" element={<Library setCurrentSong={setCurrentSong} />} />
+                    
+                    {/* Protected pages - Require login to view */}
                     <Route path="/profile" element={
                       <ProtectedRoute>
                         <Profile />

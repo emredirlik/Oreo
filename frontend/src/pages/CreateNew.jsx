@@ -3,11 +3,13 @@ import { Sparkles, Music, Plus, Upload, Mic, X, Play, Download, Share2, MoreVert
 import { Button } from '../components/ui/button';
 import { Textarea } from '../components/ui/textarea';
 import { toast } from '../hooks/use-toast';
+import { useRequireAuth } from '../hooks/use-require-auth';
 import { songsAPI, artistsAPI, marketingAPI } from '../services/api';
 import { Slider } from '../components/ui/slider';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '../components/ui/tabs';
 
 const CreateNew = () => {
+  const { requireAuth } = useRequireAuth();
   const [mode, setMode] = useState('simple'); // 'simple' or 'custom'
   const [prompt, setPrompt] = useState('');
   const [isGenerating, setIsGenerating] = useState(false);
@@ -300,6 +302,11 @@ Watch this story unfold`
   };
 
   const handleGenerate = async () => {
+    // Require authentication before generating
+    if (!requireAuth()) {
+      return;
+    }
+
     if (mode === 'simple' && !prompt.trim()) {
       toast({
         title: 'Enter a prompt',
