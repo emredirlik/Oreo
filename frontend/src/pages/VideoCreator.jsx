@@ -10,6 +10,11 @@ const VideoCreator = () => {
   const [isGenerating, setIsGenerating] = useState(false);
   const [generatedVideo, setGeneratedVideo] = useState(null);
   const [generationProgress, setGenerationProgress] = useState(0);
+  const [showLibrary, setShowLibrary] = useState(false);
+  const [librarySongs, setLibrarySongs] = useState([
+    { id: '1', title: 'Mock Generated Song', artist: 'AI', duration: '3:24' },
+    { id: '2', title: 'Summer Vibes', artist: 'AI', duration: '2:58' }
+  ]);
 
   const videoStyles = [
     { id: 'cinematic', name: 'Cinematic', description: 'Movie-like visuals with dramatic shots' },
@@ -26,11 +31,21 @@ const VideoCreator = () => {
     const file = e.target.files[0];
     if (file) {
       setSelectedSong(file);
+      setShowLibrary(false);
       toast({
         title: '🎵 Song uploaded',
         description: `${file.name} ready for video creation`
       });
     }
+  };
+
+  const selectFromLibrary = (song) => {
+    setSelectedSong(song);
+    setShowLibrary(false);
+    toast({
+      title: '🎵 Song selected',
+      description: `${song.title} ready for video creation`
+    });
   };
 
   const generateVideo = () => {
@@ -129,8 +144,10 @@ const VideoCreator = () => {
                   <div className="flex items-center gap-3 p-4 bg-slate-800 rounded-xl border border-slate-700">
                     <Music className="w-8 h-8 text-pink-400" />
                     <div className="flex-1">
-                      <p className="text-white font-medium">{selectedSong.name}</p>
-                      <p className="text-xs text-slate-400">{(selectedSong.size / 1024 / 1024).toFixed(2)} MB</p>
+                      <p className="text-white font-medium">{selectedSong.name || selectedSong.title}</p>
+                      <p className="text-xs text-slate-400">
+                        {selectedSong.size ? `${(selectedSong.size / 1024 / 1024).toFixed(2)} MB` : selectedSong.duration}
+                      </p>
                     </div>
                     <button
                       onClick={() => setSelectedSong(null)}
@@ -140,19 +157,62 @@ const VideoCreator = () => {
                     </button>
                   </div>
                 ) : (
-                  <label className="block">
-                    <input
-                      type="file"
-                      accept="audio/*"
-                      onChange={handleSongUpload}
-                      className="hidden"
-                    />
-                    <div className="border-2 border-dashed border-slate-700 rounded-xl p-8 text-center cursor-pointer hover:border-pink-500 transition-colors">
-                      <Upload className="w-12 h-12 text-slate-400 mx-auto mb-3" />
-                      <p className="text-white font-medium mb-1">Upload your song</p>
-                      <p className="text-sm text-slate-400">MP3, WAV, FLAC</p>
+                  <div className="space-y-3">
+                    <label className="block">
+                      <input
+                        type="file"
+                        accept="audio/*"
+                        onChange={handleSongUpload}
+                        className="hidden"
+                      />
+                      <div className="border-2 border-dashed border-slate-700 rounded-xl p-8 text-center cursor-pointer hover:border-pink-500 transition-colors">
+                        <Upload className="w-12 h-12 text-slate-400 mx-auto mb-3" />
+                        <p className="text-white font-medium mb-1">Upload your song</p>
+                        <p className="text-sm text-slate-400">MP3, WAV, FLAC</p>
+                      </div>
+                    </label>
+                    
+                    {/* OR Divider */}
+                    <div className="relative">
+                      <div className="absolute inset-0 flex items-center">
+                        <div className="w-full border-t border-slate-700"></div>
+                      </div>
+                      <div className="relative flex justify-center text-xs">
+                        <span className="px-2 bg-slate-900 text-slate-400">OR</span>
+                      </div>
                     </div>
-                  </label>
+                    
+                    {/* Select from Library */}
+                    <button
+                      onClick={() => setShowLibrary(!showLibrary)}
+                      className="w-full p-4 bg-slate-800 hover:bg-slate-700 rounded-xl border border-slate-700 hover:border-pink-500 transition-all flex items-center justify-center gap-2 text-white"
+                    >
+                      <Music className="w-5 h-5" />
+                      Select from Library
+                    </button>
+                    
+                    {/* Library Modal */}
+                    {showLibrary && (
+                      <div className="mt-3 p-4 bg-slate-800 rounded-xl border border-slate-700 max-h-64 overflow-y-auto">
+                        <p className="text-sm font-semibold text-white mb-3">Your Library</p>
+                        <div className="space-y-2">
+                          {librarySongs.map((song) => (
+                            <button
+                              key={song.id}
+                              onClick={() => selectFromLibrary(song)}
+                              className="w-full flex items-center gap-3 p-3 bg-slate-900 hover:bg-slate-700 rounded-lg transition-colors text-left"
+                            >
+                              <Music className="w-5 h-5 text-pink-400" />
+                              <div className="flex-1">
+                                <p className="text-sm text-white font-medium">{song.title}</p>
+                                <p className="text-xs text-slate-400">{song.artist} • {song.duration}</p>
+                              </div>
+                            </button>
+                          ))}
+                        </div>
+                      </div>
+                    )}
+                  </div>
                 )}
               </div>
 

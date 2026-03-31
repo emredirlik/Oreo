@@ -1,13 +1,15 @@
 import React, { useState, useEffect } from 'react';
-import { Grid, List, Play, Heart, Share2, MoreVertical, Trash2, Loader2, Plus, Sparkles, Mic, Download } from 'lucide-react';
+import { Grid, List, Play, Heart, Share2, MoreVertical, Trash2, Loader2, Plus, Sparkles, Mic, Download, Video, Send } from 'lucide-react';
 import { songsAPI } from '../services/api';
 import { toast } from '../hooks/use-toast';
 import { Button } from '../components/ui/button';
+import { useNavigate } from 'react-router-dom';
 
 const Library = ({ setCurrentSong }) => {
   const [viewMode, setViewMode] = useState('grid');
   const [songs, setSongs] = useState([]);
   const [loading, setLoading] = useState(true);
+  const navigate = useNavigate();
 
   useEffect(() => {
     loadSongs();
@@ -128,6 +130,27 @@ const Library = ({ setCurrentSong }) => {
     });
     // TODO: Implement cover API call
     // const result = await songsAPI.cover(songId);
+  };
+
+  const handleCreateVideo = (song, e) => {
+    e.stopPropagation();
+    // Store song in localStorage for Video Creator
+    localStorage.setItem('videoCreatorSong', JSON.stringify(song));
+    navigate('/video-creator');
+    toast({
+      title: '🎬 Opening Video Creator',
+      description: `Creating video for "${song.title}"`,
+    });
+  };
+
+  const handleDistribute = (song, e) => {
+    e.stopPropagation();
+    localStorage.setItem('distributionSong', JSON.stringify(song));
+    navigate('/distribution');
+    toast({
+      title: '📤 Opening Distribution',
+      description: `Distributing "${song.title}" to platforms`,
+    });
   };
 
   if (loading) {
