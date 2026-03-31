@@ -1,9 +1,9 @@
 import React, { useState, useRef, useEffect } from 'react';
-import { Sparkles, Music, Plus, Upload, Mic, X, Play, Download, Share2, MoreVertical, Wand2, Volume2, ChevronDown, Info, UserCircle, Users } from 'lucide-react';
+import { Sparkles, Music, Plus, Upload, Mic, X, Play, Download, Share2, MoreVertical, Wand2, Volume2, ChevronDown, Info, UserCircle, Users, TrendingUp, Hash, Target } from 'lucide-react';
 import { Button } from '../components/ui/button';
 import { Textarea } from '../components/ui/textarea';
 import { toast } from '../hooks/use-toast';
-import { songsAPI, artistsAPI } from '../services/api';
+import { songsAPI, artistsAPI, marketingAPI } from '../services/api';
 import { Slider } from '../components/ui/slider';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '../components/ui/tabs';
 
@@ -24,6 +24,11 @@ const CreateNew = () => {
   const [moodEnergy, setMoodEnergy] = useState(50); // 0-100: Calm to Energetic
   const [moodBrightness, setMoodBrightness] = useState(50); // 0-100: Dark to Bright
   const [useMoodMapping, setUseMoodMapping] = useState(false);
+  
+  // Marketing Assistant
+  const [showMarketingModal, setShowMarketingModal] = useState(false);
+  const [marketingData, setMarketingData] = useState(null);
+  const [loadingMarketing, setLoadingMarketing] = useState(false);
   
   // Custom mode settings
   const [lyrics, setLyrics] = useState('');
@@ -102,6 +107,33 @@ const CreateNew = () => {
     }
     
     return `Mood: ${moodDescriptors.join(', ')}`;
+  };
+
+  const fetchMarketingSuggestions = async (song) => {
+    try {
+      setLoadingMarketing(true);
+      
+      const marketingRequest = {
+        songTitle: song.title || customTitle || 'Untitled Song',
+        style: style || prompt || 'General',
+        lyrics: lyrics.substring(0, 200),
+        targetAudience: 'music lovers'
+      };
+      
+      const suggestions = await marketingAPI.getSuggestions(marketingRequest);
+      setMarketingData(suggestions);
+      setShowMarketingModal(true);
+      
+      toast({
+        title: '🤖 AI Marketing Ready',
+        description: 'Viral strategies generated for your song'
+      });
+    } catch (error) {
+      console.error('Marketing fetch error:', error);
+      // Don't show error toast, just skip marketing suggestions
+    } finally {
+      setLoadingMarketing(false);
+    }
   };
 
   const generateRandomLyrics = () => {
@@ -393,6 +425,9 @@ ${selectedArtist.bioStyle ? `Style: ${selectedArtist.bioStyle}` : ''}
               title: '✅ Songs ready!',
               description: 'Your creations are complete'
             });
+            
+            // Fetch AI Marketing Suggestions
+            fetchMarketingSuggestions(newSong);
           } else if (status.status === 'failed') {
             setIsGenerating(false);
             toast({
@@ -1207,6 +1242,107 @@ Your chorus lyrics..."
           </div>
         </div>
       </div>
+      
+      {/* AI Marketing Modal */}
+      {showMarketingModal && marketingData && (
+        <div className="fixed inset-0 bg-black/80 backdrop-blur-sm flex items-center justify-center z-50 p-4">
+          <div className="bg-gradient-to-br from-slate-900 to-slate-950 rounded-2xl border border-pink-500/30 max-w-3xl w-full max-h-[90vh] overflow-y-auto">
+            <div className="p-6 border-b border-slate-800 flex items-center justify-between sticky top-0 bg-slate-900/95 backdrop-blur-sm">
+              <div className="flex items-center gap-3">
+                <div className="p-2 rounded-lg bg-gradient-to-br from-pink-500 to-purple-500">
+                  <TrendingUp className="w-6 h-6 text-white" />
+                </div>
+                <div>
+                  <h2 className="text-2xl font-bold text-white">AI Pazarlama Stratejisi</h2>
+                  <p className="text-sm text-slate-400">GPT-5.1 tarafından oluşturuldu</p>
+                </div>
+              </div>
+              <button
+                onClick={() => setShowMarketingModal(false)}
+                className="p-2 text-slate-400 hover:text-white transition-colors"
+              >
+                <X className="w-6 h-6" />
+              </button>
+            </div>
+            
+            <div className="p-6 space-y-6">
+              {/* Viral Strategies */}
+              <div>
+                <h3 className="text-lg font-bold text-white mb-3 flex items-center gap-2">
+                  <Target className="w-5 h-5 text-pink-400" />
+                  Viral Stratejiler
+                </h3>
+                <div className="space-y-2">
+                  {marketingData.strategies.map((strategy, idx) => (
+                    <div key={idx} className="p-3 bg-slate-800/50 rounded-lg border border-slate-700">
+                      <p className="text-white/90 text-sm">{strategy}</p>
+                    </div>
+                  ))}
+                </div>
+              </div>
+              
+              {/* Social Media Tips */}
+              <div>
+                <h3 className="text-lg font-bold text-white mb-3 flex items-center gap-2">
+                  <Share2 className="w-5 h-5 text-blue-400" />
+                  Sosyal Medya İpuçları
+                </h3>
+                <div className="space-y-2">
+                  {marketingData.socialMediaTips.map((tip, idx) => (
+                    <div key={idx} className="flex items-start gap-2 p-3 bg-blue-500/10 rounded-lg border border-blue-500/20">
+                      <span className="text-blue-400 mt-0.5">•</span>
+                      <p className="text-white/90 text-sm flex-1">{tip}</p>
+                    </div>
+                  ))}
+                </div>
+              </div>
+              
+              {/* Hashtag Suggestions */}
+              <div>
+                <h3 className="text-lg font-bold text-white mb-3 flex items-center gap-2">
+                  <Hash className="w-5 h-5 text-purple-400" />
+                  Önerilen Hashtag'ler
+                </h3>
+                <div className="flex flex-wrap gap-2">
+                  {marketingData.hashtagSuggestions.map((tag, idx) => (
+                    <span
+                      key={idx}
+                      className="px-3 py-1 bg-gradient-to-r from-purple-500/20 to-pink-500/20 border border-purple-500/30 rounded-full text-purple-300 text-sm font-medium"
+                    >
+                      {tag}
+                    </span>
+                  ))}
+                </div>
+              </div>
+              
+              {/* Platform Recommendations */}
+              <div>
+                <h3 className="text-lg font-bold text-white mb-3 flex items-center gap-2">
+                  <Sparkles className="w-5 h-5 text-yellow-400" />
+                  Platform Bazlı Öneriler
+                </h3>
+                <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+                  {Object.entries(marketingData.platformRecommendations).map(([platform, recommendation]) => (
+                    <div key={platform} className="p-4 bg-gradient-to-br from-slate-800 to-slate-900 rounded-xl border border-slate-700">
+                      <h4 className="font-bold text-white mb-2">{platform}</h4>
+                      <p className="text-sm text-white/70">{recommendation}</p>
+                    </div>
+                  ))}
+                </div>
+              </div>
+              
+              <div className="pt-4 border-t border-slate-800">
+                <Button
+                  onClick={() => setShowMarketingModal(false)}
+                  className="w-full bg-gradient-to-r from-pink-500 to-purple-500 hover:from-pink-600 hover:to-purple-600"
+                >
+                  Anladım, Teşekkürler!
+                </Button>
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 };

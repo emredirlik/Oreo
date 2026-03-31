@@ -109,4 +109,13 @@ export const artistsAPI = {
   },
 };
 
+// Marketing API
+export const marketingAPI = {
+  // Get AI-powered marketing suggestions
+  getSuggestions: async (songData) => {
+    const response = await api.post('/marketing/suggest', songData);
+    return response.data;
+  },
+};
+
 export default api;
