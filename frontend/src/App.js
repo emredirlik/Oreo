@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 import "./App.css";
 import { BrowserRouter, Routes, Route } from "react-router-dom";
 import { AuthProvider } from "./contexts/AuthContext";
@@ -23,10 +23,26 @@ import Login from "./pages/Login";
 import Register from "./pages/Register";
 import Admin from "./pages/Admin";
 import { Toaster } from "./components/ui/toaster";
+import PWAInstallPrompt from "./components/PWAInstallPrompt";
 import './i18n/config'; // Import i18n config
 
 function App() {
   const [currentSong, setCurrentSong] = useState(null);
+
+  // Register service worker for PWA
+  useEffect(() => {
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', () => {
+        navigator.serviceWorker.register('/service-worker.js')
+          .then((registration) => {
+            console.log('SW registered:', registration);
+          })
+          .catch((error) => {
+            console.log('SW registration failed:', error);
+          });
+      });
+    }
+  }, []);
 
   return (
     <div className="App">
@@ -88,6 +104,7 @@ function App() {
             } />
           </Routes>
           <Toaster />
+          <PWAInstallPrompt />
         </AuthProvider>
       </BrowserRouter>
     </div>
