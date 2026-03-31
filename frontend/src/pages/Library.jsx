@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { Grid, List, Play, Heart, Share2, MoreVertical, Trash2, Loader2, Plus, Sparkles, Mic, Download, Video, Send } from 'lucide-react';
-import { songsAPI } from '../services/api';
+import { songsAPI, socialAPI } from '../services/api';
 import { toast } from '../hooks/use-toast';
 import { Button } from '../components/ui/button';
 import { useNavigate } from 'react-router-dom';
@@ -10,9 +10,12 @@ const Library = ({ setCurrentSong }) => {
   const [songs, setSongs] = useState([]);
   const [loading, setLoading] = useState(true);
   const navigate = useNavigate();
+  const userId = 'guest_user';
+  const [likedSongs, setLikedSongs] = useState(new Set());
 
   useEffect(() => {
     loadSongs();
+    checkLikedSongs();
   }, []);
 
   const loadSongs = async () => {
@@ -29,6 +32,58 @@ const Library = ({ setCurrentSong }) => {
       });
     } finally {
       setLoading(false);
+    }
+  };
+
+  const checkLikedSongs = async () => {
+    // Check which songs are liked by current user
+    try {
+      const allSongs = await songsAPI.getAll();
+      const liked = new Set();
+      
+      for (const song of allSongs) {
+        const { liked: isLiked } = await socialAPI.checkIfLiked(song.id, userId);
+        if (isLiked) {
+          liked.add(song.id);
+        }
+      }
+      
+      setLikedSongs(liked);
+    } catch (error) {
+      console.error('Failed to check liked songs:', error);
+    }
+  };
+
+  const handleToggleLike = async (songId, e) => {
+    e.stopPropagation();
+    
+    try {
+      if (likedSongs.has(songId)) {
+        await socialAPI.unlikeSong(songId, userId);
+        setLikedSongs(prev => {
+          const newSet = new Set(prev);
+          newSet.delete(songId);
+          return newSet;
+        });
+        toast({
+          title: '💔 Beğeni kaldırıldı',
+          description: 'Şarkı beğenilerden çıkarıldı'
+        });
+      } else {
+        await socialAPI.likeSong(songId, userId);
+        setLikedSongs(prev => new Set(prev).add(songId));
+        toast({
+          title: '❤️ Beğenildi!',
+          description: 'Şarkı beğenilere eklendi'
+        });
+      }
+    } catch (error) {
+      console.error('Like toggle error:', error);
+      toast({
+        title: 'Hata',
+        description: error.response?.data?.detail || 'Beğeni işlemi başarısız',
+        variant: 'destructive'
+      });
     }
   };
 
@@ -224,6 +279,21 @@ const Library = ({ setCurrentSong }) => {
                   {/* Action Buttons */}
                   <div className="flex items-center gap-2 mb-3">
                     <Button
+                      onClick={(e) => handleToggleLike(song.id, e)}
+                      size="sm"
+                      variant="outline"
+                      className={`flex-1 border-white/10 text-xs transition-all ${
+                        likedSongs.has(song.id)
+                          ? 'bg-pink-500/20 border-pink-500/50 text-pink-400 hover:bg-pink-500/30'
+                          : 'bg-white/5 text-white hover:bg-white/10'
+                      }`}
+                    >
+                      <Heart 
+                        className={`w-3 h-3 mr-1 transition-all ${likedSongs.has(song.id) ? 'fill-pink-400 animate-pulse' : ''}`}
+                      />
+                      {likedSongs.has(song.id) ? 'Beğenildi' : 'Beğen'}
+                    </Button>
+                    <Button
                       onClick={(e) => handleExtend(song.id, e)}
                       size="sm"
                       variant="outline"
@@ -240,15 +310,6 @@ const Library = ({ setCurrentSong }) => {
                     >
                       <Sparkles className="w-3 h-3 mr-1" />
                       Remaster
-                    </Button>
-                    <Button
-                      onClick={(e) => handleCover(song.id, e)}
-                      size="sm"
-                      variant="outline"
-                      className="flex-1 bg-white/5 border-white/10 text-white hover:bg-white/10 text-xs"
-                    >
-                      <Mic className="w-3 h-3 mr-1" />
-                      Cover
                     </Button>
                   </div>
                   

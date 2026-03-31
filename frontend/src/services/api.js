@@ -118,4 +118,45 @@ export const marketingAPI = {
   },
 };
 
+// Social API
+export const socialAPI = {
+  // User Profile
+  getProfile: async (userId) => {
+    const response = await api.get(`/users/profile/${userId}`);
+    return response.data;
+  },
+  updateProfile: async (userId, profileData) => {
+    const response = await api.put(`/users/profile/${userId}`, profileData);
+    return response.data;
+  },
+  
+  // Likes
+  likeSong: async (songId, userId = 'guest_user') => {
+    const response = await api.post(`/songs/${songId}/like?user_id=${userId}`);
+    return response.data;
+  },
+  unlikeSong: async (songId, userId = 'guest_user') => {
+    const response = await api.delete(`/songs/${songId}/like?user_id=${userId}`);
+    return response.data;
+  },
+  checkIfLiked: async (songId, userId = 'guest_user') => {
+    const response = await api.get(`/songs/${songId}/liked?user_id=${userId}`);
+    return response.data;
+  },
+  
+  // Favorites
+  addToFavorites: async (userId, songId) => {
+    const response = await api.post(`/users/${userId}/favorites/${songId}`);
+    return response.data;
+  },
+  removeFromFavorites: async (userId, songId) => {
+    const response = await api.delete(`/users/${userId}/favorites/${songId}`);
+    return response.data;
+  },
+  getFavorites: async (userId) => {
+    const response = await api.get(`/users/${userId}/favorites`);
+    return response.data;
+  },
+};
+
 export default api;
