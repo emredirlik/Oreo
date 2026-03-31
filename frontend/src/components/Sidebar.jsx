@@ -44,8 +44,8 @@ const Sidebar = () => {
               onClick={() => navigate(item.path)}
               className={`w-full flex items-center gap-3 px-4 py-3 rounded-xl transition-all duration-200 ${
                 isActive
-                  ? 'bg-gradient-to-r from-pink-500/20 to-orange-500/20 text-white border border-pink-500/30'
-                  : 'text-slate-400 hover:text-white hover:bg-slate-800/50'
+                  ? 'bg-gradient-to-r from-pink-500/20 to-orange-500/20 text-white border border-pink-500/30 scale-105'
+                  : 'text-slate-400 hover:text-white hover:bg-slate-800/50 hover:scale-105'
               }`}
             >
               <Icon className="w-5 h-5" />

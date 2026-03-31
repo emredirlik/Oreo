@@ -53,25 +53,25 @@ const Home = ({ setCurrentSong }) => {
         <div className="absolute inset-0 bg-gradient-to-r from-pink-500/10 via-purple-500/10 to-orange-500/10" />
         <div className="relative px-8 py-16">
           <div className="max-w-4xl mx-auto text-center">
-            <div className="inline-flex items-center gap-2 px-4 py-2 bg-slate-800/50 rounded-full border border-slate-700 mb-6">
+            <div className="inline-flex items-center gap-2 px-4 py-2 bg-slate-800/50 rounded-full border border-slate-700 mb-6 animate-fade-in-down">
               <Sparkles className="w-4 h-4 text-pink-400" />
               <span className="text-sm text-slate-300">AI-Powered Music Generation</span>
             </div>
-            <h1 className="text-6xl font-bold text-white mb-6 leading-tight">
+            <h1 className="text-6xl font-bold text-white mb-6 leading-tight animate-fade-in-up">
               Make any song you
               <br />
-              <span className="bg-gradient-to-r from-pink-500 via-purple-500 to-orange-500 bg-clip-text text-transparent">
+              <span className="bg-gradient-to-r from-pink-500 via-purple-500 to-orange-500 bg-clip-text text-transparent animate-gradient">
                 can imagine
               </span>
             </h1>
-            <p className="text-xl text-slate-400 mb-8">
+            <p className="text-xl text-slate-400 mb-8 animate-fade-in-up animation-delay-200">
               Start with a simple prompt or dive into our pro editing tools,
               <br />
               your next track is just a step away.
             </p>
             <button
               onClick={() => navigate('/create')}
-              className="px-8 py-4 bg-gradient-to-r from-pink-500 to-orange-500 text-white font-semibold rounded-2xl hover:scale-105 transition-transform duration-200 shadow-lg shadow-pink-500/25"
+              className="px-8 py-4 bg-gradient-to-r from-pink-500 to-orange-500 text-white font-semibold rounded-2xl hover:scale-105 transition-transform duration-200 shadow-lg shadow-pink-500/25 animate-fade-in-up animation-delay-300 button-ripple hover-glow"
             >
               Start Creating
             </button>
@@ -81,15 +81,16 @@ const Home = ({ setCurrentSong }) => {
 
       {/* Recent Creations */}
       <div className="px-8 py-12">
-        <div className="flex items-center gap-3 mb-6">
+        <div className="flex items-center gap-3 mb-6 animate-slide-in-left">
           <Clock className="w-6 h-6 text-pink-400" />
           <h2 className="text-2xl font-bold text-white">Recent Creations</h2>
         </div>
         <div className="grid grid-cols-3 gap-6">
-          {recentSongs.map((song) => (
+          {recentSongs.map((song, index) => (
             <div
               key={song.id}
-              className="group bg-slate-800/50 rounded-2xl p-6 border border-slate-700 hover:border-pink-500/50 transition-all duration-300 cursor-pointer"
+              className={`group bg-slate-800/50 rounded-2xl p-6 border border-slate-700 hover:border-pink-500/50 transition-all duration-300 cursor-pointer hover-lift animate-fade-in-up`}
+              style={{ animationDelay: `${index * 100}ms` }}
               onClick={() => handlePlaySong(song)}
             >
               <div className="relative mb-4 overflow-hidden rounded-xl">

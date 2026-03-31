@@ -1245,8 +1245,8 @@ Your chorus lyrics..."
       
       {/* AI Marketing Modal */}
       {showMarketingModal && marketingData && (
-        <div className="fixed inset-0 bg-black/80 backdrop-blur-sm flex items-center justify-center z-50 p-4">
-          <div className="bg-gradient-to-br from-slate-900 to-slate-950 rounded-2xl border border-pink-500/30 max-w-3xl w-full max-h-[90vh] overflow-y-auto">
+        <div className="fixed inset-0 bg-black/80 backdrop-blur-sm flex items-center justify-center z-50 p-4 modal-backdrop">
+          <div className="bg-gradient-to-br from-slate-900 to-slate-950 rounded-2xl border border-pink-500/30 max-w-3xl w-full max-h-[90vh] overflow-y-auto modal-content hover-glow">
             <div className="p-6 border-b border-slate-800 flex items-center justify-between sticky top-0 bg-slate-900/95 backdrop-blur-sm">
               <div className="flex items-center gap-3">
                 <div className="p-2 rounded-lg bg-gradient-to-br from-pink-500 to-purple-500">

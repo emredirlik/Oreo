@@ -165,7 +165,7 @@ const Library = ({ setCurrentSong }) => {
     <div className="min-h-screen bg-gradient-to-br from-slate-950 via-slate-900 to-slate-950">
       <div className="px-8 py-12">
         {/* Header */}
-        <div className="flex items-center justify-between mb-8">
+        <div className="flex items-center justify-between mb-8 animate-fade-in-down">
           <div>
             <h1 className="text-4xl font-bold text-white mb-2">My Library</h1>
             <p className="text-slate-400">{songs.length} songs created</p>
@@ -173,20 +173,20 @@ const Library = ({ setCurrentSong }) => {
           <div className="flex items-center gap-3">
             <button
               onClick={() => setViewMode('grid')}
-              className={`p-2 rounded-lg transition-colors ${
+              className={`p-2 rounded-lg transition-all duration-200 ${
                 viewMode === 'grid'
-                  ? 'bg-pink-500 text-white'
-                  : 'bg-slate-800 text-slate-400 hover:text-white'
+                  ? 'bg-pink-500 text-white scale-110'
+                  : 'bg-slate-800 text-slate-400 hover:text-white hover:scale-105'
               }`}
             >
               <Grid className="w-5 h-5" />
             </button>
             <button
               onClick={() => setViewMode('list')}
-              className={`p-2 rounded-lg transition-colors ${
+              className={`p-2 rounded-lg transition-all duration-200 ${
                 viewMode === 'list'
-                  ? 'bg-pink-500 text-white'
-                  : 'bg-slate-800 text-slate-400 hover:text-white'
+                  ? 'bg-pink-500 text-white scale-110'
+                  : 'bg-slate-800 text-slate-400 hover:text-white hover:scale-105'
               }`}
             >
               <List className="w-5 h-5" />
@@ -197,10 +197,11 @@ const Library = ({ setCurrentSong }) => {
         {/* Grid View */}
         {viewMode === 'grid' && (
           <div className="grid grid-cols-4 gap-6">
-            {songs.map((song) => (
+            {songs.map((song, index) => (
               <div
                 key={song.id}
-                className="group bg-slate-800/50 rounded-2xl overflow-hidden border border-slate-700 hover:border-pink-500/50 transition-all duration-300"
+                className="group bg-slate-800/50 rounded-2xl overflow-hidden border border-slate-700 hover:border-pink-500/50 transition-all duration-300 hover-lift animate-fade-in-up"
+                style={{ animationDelay: `${index * 50}ms` }}
               >
                 <div className="relative">
                   <img

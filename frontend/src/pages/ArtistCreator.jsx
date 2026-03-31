@@ -161,10 +161,10 @@ const ArtistCreator = () => {
     <div className="min-h-screen bg-gradient-to-br from-slate-950 via-slate-900 to-slate-950">
       <div className="max-w-7xl mx-auto px-8 py-12">
         {/* Header */}
-        <div className="flex items-center justify-between mb-8">
+        <div className="flex items-center justify-between mb-8 animate-fade-in-down">
           <div>
             <h1 className="text-4xl font-bold text-white mb-2 flex items-center gap-3">
-              <div className="p-3 rounded-xl bg-gradient-to-br from-pink-500 to-purple-500">
+              <div className="p-3 rounded-xl bg-gradient-to-br from-pink-500 to-purple-500 animate-glow">
                 <User className="w-8 h-8 text-white" />
               </div>
               Sanal Sanatçılarım
@@ -178,7 +178,7 @@ const ArtistCreator = () => {
               resetForm();
               setShowForm(!showForm);
             }}
-            className="bg-gradient-to-r from-pink-500 to-purple-500 hover:from-pink-600 hover:to-purple-600"
+            className="bg-gradient-to-r from-pink-500 to-purple-500 hover:from-pink-600 hover:to-purple-600 hover:scale-105 transition-all duration-200 button-ripple"
           >
             <Sparkles className="w-4 h-4 mr-2" />
             {showForm ? 'İptal' : 'Yeni Sanatçı'}
@@ -187,7 +187,7 @@ const ArtistCreator = () => {
 
         {/* Creation Form */}
         {showForm && (
-          <div className="bg-slate-900/50 backdrop-blur-sm rounded-2xl border border-slate-800 p-8 mb-8">
+          <div className="bg-slate-900/50 backdrop-blur-sm rounded-2xl border border-slate-800 p-8 mb-8 animate-scale-in">
             <h2 className="text-2xl font-bold text-white mb-6">
               {editingId ? 'Sanatçıyı Düzenle' : 'Yeni Sanatçı Oluştur'}
             </h2>
@@ -352,10 +352,11 @@ const ArtistCreator = () => {
 
         {/* Artists Grid */}
         <div className="grid grid-cols-3 gap-6">
-          {artists.map(artist => (
+          {artists.map((artist, index) => (
             <div
               key={artist.id}
-              className="bg-slate-900/50 backdrop-blur-sm rounded-2xl border border-slate-800 p-6 hover:border-pink-500/50 transition-all"
+              className="bg-slate-900/50 backdrop-blur-sm rounded-2xl border border-slate-800 p-6 hover:border-pink-500/50 transition-all hover-lift animate-fade-in-up"
+              style={{ animationDelay: `${index * 100}ms` }}
             >
               {/* Artist Header */}
               <div className="flex items-start justify-between mb-4">
