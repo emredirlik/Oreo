@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { Grid, List, Play, Heart, Share2, MoreVertical, Trash2, Loader2, Plus, Sparkles, Mic, Download, Video, Send } from 'lucide-react';
+import { Grid, List, Play, Heart, Share2, MoreVertical, Trash2, Loader2, Plus, Sparkles, Mic, Download, Video, Send, Star } from 'lucide-react';
 import { songsAPI, socialAPI } from '../services/api';
 import { toast } from '../hooks/use-toast';
 import { Button } from '../components/ui/button';
@@ -15,10 +15,14 @@ const Library = ({ setCurrentSong }) => {
   const [likedSongs, setLikedSongs] = useState(new Set());
   const [shareModalOpen, setShareModalOpen] = useState(false);
   const [selectedSongForShare, setSelectedSongForShare] = useState(null);
+  const [activeTab, setActiveTab] = useState('all'); // 'all' or 'favorites'
+  const [favoriteSongs, setFavoriteSongs] = useState(new Set());
+  const [favorites, setFavorites] = useState([]);
 
   useEffect(() => {
     loadSongs();
     checkLikedSongs();
+    loadFavorites();
   }, []);
 
   const loadSongs = async () => {
@@ -35,6 +39,17 @@ const Library = ({ setCurrentSong }) => {
       });
     } finally {
       setLoading(false);
+    }
+  };
+
+  const loadFavorites = async () => {
+    try {
+      const favs = await socialAPI.getFavorites(userId);
+      setFavorites(favs);
+      const favIds = new Set(favs.map(f => f.id));
+      setFavoriteSongs(favIds);
+    } catch (error) {
+      console.error('Failed to load favorites:', error);
     }
   };
 
@@ -85,6 +100,41 @@ const Library = ({ setCurrentSong }) => {
       toast({
         title: 'Hata',
         description: error.response?.data?.detail || 'Beğeni işlemi başarısız',
+        variant: 'destructive'
+      });
+    }
+  };
+
+  const handleToggleFavorite = async (songId, e) => {
+    e.stopPropagation();
+    
+    try {
+      if (favoriteSongs.has(songId)) {
+        await socialAPI.removeFromFavorites(userId, songId);
+        setFavoriteSongs(prev => {
+          const newSet = new Set(prev);
+          newSet.delete(songId);
+          return newSet;
+        });
+        toast({
+          title: '⭐ Favorilerden Çıkarıldı',
+          description: 'Şarkı favorilerden kaldırıldı'
+        });
+        loadFavorites(); // Reload favorites list
+      } else {
+        await socialAPI.addToFavorites(userId, songId);
+        setFavoriteSongs(prev => new Set(prev).add(songId));
+        toast({
+          title: '⭐ Favorilere Eklendi!',
+          description: 'Şarkı favorilerinize eklendi'
+        });
+        loadFavorites(); // Reload favorites list
+      }
+    } catch (error) {
+      console.error('Favorite toggle error:', error);
+      toast({
+        title: 'Hata',
+        description: 'Favori işlemi başarısız',
         variant: 'destructive'
       });
     }
@@ -226,7 +276,7 @@ const Library = ({ setCurrentSong }) => {
         <div className="flex items-center justify-between mb-8 animate-fade-in-down">
           <div>
             <h1 className="text-4xl font-bold text-white mb-2">My Library</h1>
-            <p className="text-slate-400">{songs.length} songs created</p>
+            <p className="text-slate-400">{songs.length} songs created • {favorites.length} favorites</p>
           </div>
           <div className="flex items-center gap-3">
             <button
@@ -252,10 +302,35 @@ const Library = ({ setCurrentSong }) => {
           </div>
         </div>
 
+        {/* Tabs */}
+        <div className="flex gap-3 mb-6">
+          <button
+            onClick={() => setActiveTab('all')}
+            className={`px-6 py-3 rounded-xl font-medium transition-all hover-scale ${
+              activeTab === 'all'
+                ? 'bg-gradient-to-r from-pink-500 to-purple-500 text-white'
+                : 'bg-slate-800/50 text-slate-400 hover:text-white'
+            }`}
+          >
+            All Songs ({songs.length})
+          </button>
+          <button
+            onClick={() => setActiveTab('favorites')}
+            className={`px-6 py-3 rounded-xl font-medium transition-all hover-scale ${
+              activeTab === 'favorites'
+                ? 'bg-gradient-to-r from-yellow-500 to-orange-500 text-white'
+                : 'bg-slate-800/50 text-slate-400 hover:text-white'
+            }`}
+          >
+            <Star className="w-5 h-5 inline-block mr-2" />
+            Favorites ({favorites.length})
+          </button>
+        </div>
+
         {/* Grid View */}
         {viewMode === 'grid' && (
           <div className="grid grid-cols-4 gap-6">
-            {songs.map((song, index) => (
+            {(activeTab === 'all' ? songs : favorites).map((song, index) => (
               <div
                 key={song.id}
                 className="group bg-slate-800/50 rounded-2xl overflow-hidden border border-slate-700 hover:border-pink-500/50 transition-all duration-300 hover-lift animate-fade-in-up"
@@ -273,6 +348,19 @@ const Library = ({ setCurrentSong }) => {
                     className="absolute top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2 w-14 h-14 bg-gradient-to-r from-pink-500 to-orange-500 rounded-full flex items-center justify-center opacity-0 group-hover:opacity-100 transition-all duration-300 hover:scale-110"
                   >
                     <Play className="w-6 h-6 text-white ml-1" fill="white" />
+                  </button>
+                  {/* Favorite Star */}
+                  <button
+                    onClick={(e) => handleToggleFavorite(song.id, e)}
+                    className="absolute top-3 right-3 p-2 bg-black/50 rounded-full backdrop-blur-sm transition-all hover:scale-110"
+                  >
+                    <Star 
+                      className={`w-5 h-5 transition-all ${
+                        favoriteSongs.has(song.id) 
+                          ? 'fill-yellow-400 text-yellow-400' 
+                          : 'text-white'
+                      }`}
+                    />
                   </button>
                 </div>
                 <div className="p-4">
@@ -382,7 +470,7 @@ const Library = ({ setCurrentSong }) => {
                 </tr>
               </thead>
               <tbody>
-                {songs.map((song, index) => (
+                {(activeTab === 'all' ? songs : favorites).map((song, index) => (
                   <tr
                     key={song.id}
                     className="border-t border-slate-700 hover:bg-slate-700/30 transition-colors group"
