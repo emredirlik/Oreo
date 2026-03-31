@@ -7,7 +7,7 @@ import logging
 from pathlib import Path
 
 # Import route modules
-from routes import songs, explore, artists, marketing, social
+from routes import songs, explore, artists, marketing, social, distribution
 
 ROOT_DIR = Path(__file__).parent
 load_dotenv(ROOT_DIR / '.env')
@@ -37,6 +37,7 @@ app.include_router(explore.router)
 app.include_router(artists.router)
 app.include_router(marketing.router)
 app.include_router(social.router)
+app.include_router(distribution.router)
 
 # CORS middleware
 app.add_middleware(

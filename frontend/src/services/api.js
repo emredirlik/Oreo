@@ -169,4 +169,37 @@ export const socialAPI = {
   },
 };
 
+// Distribution API
+export const distributionAPI = {
+  // Create distribution release
+  createRelease: async (metadata) => {
+    const response = await api.post('/distribution/releases', metadata);
+    return response.data;
+  },
+  
+  // Get release status
+  getRelease: async (releaseId) => {
+    const response = await api.get(`/distribution/releases/${releaseId}`);
+    return response.data;
+  },
+  
+  // Get all releases
+  getAllReleases: async () => {
+    const response = await api.get('/distribution/releases');
+    return response.data;
+  },
+  
+  // Get available platforms
+  getPlatforms: async () => {
+    const response = await api.get('/distribution/platforms');
+    return response.data;
+  },
+  
+  // Update analytics
+  updateAnalytics: async (releaseId, analytics) => {
+    const response = await api.put(`/distribution/releases/${releaseId}/analytics`, analytics);
+    return response.data;
+  },
+};
+
 export default api;
