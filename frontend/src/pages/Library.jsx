@@ -1,10 +1,17 @@
 import React, { useState, useEffect } from 'react';
-import { Grid, List, Play, Heart, Share2, MoreVertical, Trash2, Loader2, Plus, Sparkles, Mic, Download, Video, Send, Star } from 'lucide-react';
+import { Grid, List, Play, Heart, Share2, MoreVertical, Trash2, Loader2, Plus, Sparkles, Mic, Download, Video, Send, Star, FileAudio } from 'lucide-react';
 import { songsAPI, socialAPI } from '../services/api';
 import { toast } from '../hooks/use-toast';
 import { Button } from '../components/ui/button';
 import { useNavigate } from 'react-router-dom';
 import ShareModal from '../components/ShareModal';
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogHeader,
+  DialogTitle,
+} from '../components/ui/dialog';
 
 const Library = ({ setCurrentSong }) => {
   const [viewMode, setViewMode] = useState('grid');
@@ -18,6 +25,8 @@ const Library = ({ setCurrentSong }) => {
   const [activeTab, setActiveTab] = useState('all'); // 'all' or 'favorites'
   const [favoriteSongs, setFavoriteSongs] = useState(new Set());
   const [favorites, setFavorites] = useState([]);
+  const [downloadModalOpen, setDownloadModalOpen] = useState(false);
+  const [selectedSongForDownload, setSelectedSongForDownload] = useState(null);
 
   useEffect(() => {
     loadSongs();
@@ -74,20 +83,29 @@ const Library = ({ setCurrentSong }) => {
 
   const handleDownloadSong = async (song, e) => {
     e.stopPropagation();
-    
+    setSelectedSongForDownload(song);
+    setDownloadModalOpen(true);
+  };
+
+  const downloadWithFormat = (format) => {
+    const song = selectedSongForDownload;
+    if (!song) return;
+
     try {
-      // Create download link
       const link = document.createElement('a');
       link.href = song.audio_url || song.audioUrl;
-      link.download = `${song.title}.mp3`;
+      link.download = `${song.title}.${format}`;
       document.body.appendChild(link);
       link.click();
       document.body.removeChild(link);
       
       toast({
-        title: '⬇️ İndiriliyor',
-        description: `${song.title} indiriliyor...`
+        title: `⬇️ ${format.toUpperCase()} İndiriliyor`,
+        description: `${song.title} ${format} formatında indiriliyor...`
       });
+      
+      setDownloadModalOpen(false);
+      setSelectedSongForDownload(null);
     } catch (error) {
       console.error('Download error:', error);
       toast({
@@ -582,6 +600,49 @@ const Library = ({ setCurrentSong }) => {
         }}
         song={selectedSongForShare}
       />
+
+      {/* Download Format Selection Modal */}
+      <Dialog open={downloadModalOpen} onOpenChange={setDownloadModalOpen}>
+        <DialogContent className="bg-slate-900 border border-slate-700 text-white max-w-md">
+          <DialogHeader>
+            <DialogTitle className="text-2xl font-bold flex items-center gap-2">
+              <FileAudio className="w-6 h-6 text-pink-400" />
+              İndirme Formatı Seçin
+            </DialogTitle>
+            <DialogDescription className="text-slate-400">
+              {selectedSongForDownload?.title} için indirme formatı seçin
+            </DialogDescription>
+          </DialogHeader>
+          
+          <div className="space-y-3 mt-4">
+            <button
+              onClick={() => downloadWithFormat('mp3')}
+              className="w-full p-4 bg-gradient-to-r from-pink-500/20 to-purple-500/20 hover:from-pink-500/30 hover:to-purple-500/30 border border-pink-500/50 rounded-xl transition-all hover-lift group"
+            >
+              <div className="flex items-center justify-between">
+                <div className="text-left">
+                  <h3 className="text-lg font-bold text-white mb-1">MP3 Format</h3>
+                  <p className="text-sm text-slate-400">Standart kalite, küçük dosya boyutu</p>
+                </div>
+                <Download className="w-6 h-6 text-pink-400 group-hover:scale-110 transition-transform" />
+              </div>
+            </button>
+            
+            <button
+              onClick={() => downloadWithFormat('wav')}
+              className="w-full p-4 bg-gradient-to-r from-blue-500/20 to-cyan-500/20 hover:from-blue-500/30 hover:to-cyan-500/30 border border-blue-500/50 rounded-xl transition-all hover-lift group"
+            >
+              <div className="flex items-center justify-between">
+                <div className="text-left">
+                  <h3 className="text-lg font-bold text-white mb-1">WAV Format</h3>
+                  <p className="text-sm text-slate-400">Yüksek kalite, büyük dosya boyutu</p>
+                </div>
+                <Download className="w-6 h-6 text-blue-400 group-hover:scale-110 transition-transform" />
+              </div>
+            </button>
+          </div>
+        </DialogContent>
+      </Dialog>
     </div>
   );
 };

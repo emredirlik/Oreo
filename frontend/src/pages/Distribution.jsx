@@ -299,6 +299,75 @@ const Distribution = () => {
               </div>
             </div>
 
+            {/* Album Artwork Upload */}
+            <div className="bg-slate-800/50 rounded-2xl p-6 border border-slate-700">
+              <h2 className="text-xl font-bold text-white mb-4 flex items-center gap-2">
+                <Upload className="w-5 h-5 text-pink-400" />
+                Album Artwork *
+              </h2>
+              
+              <div className="flex gap-6 items-start">
+                {/* Preview */}
+                <div className="flex-shrink-0">
+                  {artworkPreview ? (
+                    <div className="relative group">
+                      <img
+                        src={artworkPreview}
+                        alt="Album Artwork Preview"
+                        className="w-40 h-40 rounded-xl object-cover border-2 border-pink-500/50"
+                      />
+                      <button
+                        onClick={() => {
+                          setAlbumArtwork(null);
+                          setArtworkPreview(null);
+                        }}
+                        className="absolute top-2 right-2 p-2 bg-red-500/90 hover:bg-red-600 rounded-lg opacity-0 group-hover:opacity-100 transition-opacity"
+                      >
+                        <Trash2 className="w-4 h-4 text-white" />
+                      </button>
+                    </div>
+                  ) : (
+                    <div className="w-40 h-40 rounded-xl border-2 border-dashed border-slate-600 flex items-center justify-center bg-slate-900/50">
+                      <Music2 className="w-12 h-12 text-slate-600" />
+                    </div>
+                  )}
+                </div>
+                
+                {/* Upload Button & Info */}
+                <div className="flex-1">
+                  <input
+                    type="file"
+                    id="artwork-upload"
+                    accept="image/*"
+                    onChange={handleArtworkUpload}
+                    className="hidden"
+                  />
+                  <label
+                    htmlFor="artwork-upload"
+                    className="inline-flex items-center gap-2 px-6 py-3 bg-gradient-to-r from-pink-500 to-purple-500 hover:from-pink-600 hover:to-purple-600 text-white font-semibold rounded-xl cursor-pointer transition-all hover-lift"
+                  >
+                    <Upload className="w-5 h-5" />
+                    {artworkPreview ? 'Change Artwork' : 'Upload Artwork'}
+                  </label>
+                  
+                  <div className="mt-4 space-y-2 text-sm text-slate-400">
+                    <p>✓ Minimum 3000x3000px recommended</p>
+                    <p>✓ Square format (1:1 ratio)</p>
+                    <p>✓ JPG or PNG format</p>
+                    <p>✓ Max file size: 10MB</p>
+                  </div>
+                  
+                  {albumArtwork && (
+                    <div className="mt-3 p-3 bg-green-500/10 border border-green-500/30 rounded-lg">
+                      <p className="text-sm text-green-400">
+                        ✓ {albumArtwork.name} ({(albumArtwork.size / 1024).toFixed(1)} KB)
+                      </p>
+                    </div>
+                  )}
+                </div>
+              </div>
+            </div>
+
             {/* Metadata Form */}
             <div className="bg-slate-800/50 rounded-2xl p-6 border border-slate-700">
               <h2 className="text-xl font-bold text-white mb-4 flex items-center gap-2">
