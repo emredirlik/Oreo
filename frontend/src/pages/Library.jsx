@@ -4,6 +4,7 @@ import { songsAPI, socialAPI } from '../services/api';
 import { toast } from '../hooks/use-toast';
 import { Button } from '../components/ui/button';
 import { useNavigate } from 'react-router-dom';
+import ShareModal from '../components/ShareModal';
 
 const Library = ({ setCurrentSong }) => {
   const [viewMode, setViewMode] = useState('grid');
@@ -12,6 +13,8 @@ const Library = ({ setCurrentSong }) => {
   const navigate = useNavigate();
   const userId = 'guest_user';
   const [likedSongs, setLikedSongs] = useState(new Set());
+  const [shareModalOpen, setShareModalOpen] = useState(false);
+  const [selectedSongForShare, setSelectedSongForShare] = useState(null);
 
   useEffect(() => {
     loadSongs();
@@ -328,7 +331,11 @@ const Library = ({ setCurrentSong }) => {
                       Download
                     </button>
                     <button
-                      onClick={(e) => { e.stopPropagation(); /* Share logic */ }}
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        setSelectedSongForShare(song);
+                        setShareModalOpen(true);
+                      }}
                       className="flex-1 flex items-center justify-center gap-2 px-3 py-2 bg-white/5 hover:bg-white/10 rounded-lg text-white/70 hover:text-white transition-colors text-xs"
                     >
                       <Share2 className="w-3 h-3" />
@@ -451,6 +458,16 @@ const Library = ({ setCurrentSong }) => {
           </div>
         )}
       </div>
+      
+      {/* Share Modal */}
+      <ShareModal
+        isOpen={shareModalOpen}
+        onClose={() => {
+          setShareModalOpen(false);
+          setSelectedSongForShare(null);
+        }}
+        song={selectedSongForShare}
+      />
     </div>
   );
 };

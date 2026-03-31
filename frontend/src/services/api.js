@@ -58,8 +58,12 @@ export const songsAPI = {
 // Explore API
 export const exploreAPI = {
   // Get trending songs
-  getTrending: async (limit = 20) => {
-    const response = await api.get(`/explore/trending?limit=${limit}`);
+  getTrending: async (limit = 20, genre = null, timeRange = 'week') => {
+    let url = `/explore/trending?limit=${limit}&time_range=${timeRange}`;
+    if (genre) {
+      url += `&genre=${genre}`;
+    }
+    const response = await api.get(url);
     return response.data;
   },
 
@@ -72,6 +76,12 @@ export const exploreAPI = {
   // Get hot songs
   getHot: async (limit = 20) => {
     const response = await api.get(`/explore/hot?limit=${limit}`);
+    return response.data;
+  },
+  
+  // Get available genres
+  getGenres: async () => {
+    const response = await api.get('/explore/genres');
     return response.data;
   },
 };

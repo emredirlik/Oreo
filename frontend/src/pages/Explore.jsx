@@ -1,11 +1,19 @@
 import React, { useState, useEffect } from 'react';
-import { Play, Heart, Share2, TrendingUp, Clock, Flame, Loader2 } from 'lucide-react';
-import { exploreAPI, songsAPI } from '../services/api';
+import { Play, Heart, Share2, TrendingUp, Clock, Flame, Loader2, Filter } from 'lucide-react';
+import { exploreAPI, songsAPI, socialAPI } from '../services/api';
+import ShareModal from '../components/ShareModal';
 
 const Explore = ({ setCurrentSong }) => {
   const [activeTab, setActiveTab] = useState('trending');
   const [songs, setSongs] = useState([]);
   const [loading, setLoading] = useState(true);
+  const [timeRange, setTimeRange] = useState('week');
+  const [selectedGenre, setSelectedGenre] = useState('');
+  const [genres, setGenres] = useState([]);
+  const userId = 'guest_user';
+  const [likedSongs, setLikedSongs] = useState(new Set());
+  const [shareModalOpen, setShareModalOpen] = useState(false);
+  const [selectedSongForShare, setSelectedSongForShare] = useState(null);
 
   const tabs = [
     { id: 'trending', label: 'Trending', icon: TrendingUp },
@@ -13,38 +21,80 @@ const Explore = ({ setCurrentSong }) => {
     { id: 'recent', label: 'Recent', icon: Clock }
   ];
 
+  const timeRanges = [
+    { value: 'day', label: 'Today' },
+    { value: 'week', label: 'This Week' },
+    { value: 'month', label: 'This Month' },
+    { value: 'all', label: 'All Time' }
+  ];
+
+  useEffect(() => {
+    loadGenres();
+  }, []);
+
   useEffect(() => {
     loadSongs();
-  }, [activeTab]);
+    checkLikedSongs();
+  }, [activeTab, timeRange, selectedGenre]);
+
+  const loadGenres = async () => {
+    try {
+      const { genres: genreList } = await exploreAPI.getGenres();
+      setGenres(genreList || []);
+    } catch (error) {
+      console.error('Failed to load genres:', error);
+    }
+  };
+
+  const checkLikedSongs = async () => {
+    try {
+      const allSongs = songs;
+      const liked = new Set();
+      
+      for (const song of allSongs) {
+        const { liked: isLiked } = await socialAPI.checkIfLiked(song.id, userId);
+        if (isLiked) {
+          liked.add(song.id);
+        }
+      }
+      
+      setLikedSongs(liked);
+    } catch (error) {
+      console.error('Failed to check liked songs:', error);
+    }
+  };
+
+  const handleToggleLike = async (songId, e) => {
+    e.stopPropagation();
+    
+    try {
+      if (likedSongs.has(songId)) {
+        await socialAPI.unlikeSong(songId, userId);
+        setLikedSongs(prev => {
+          const newSet = new Set(prev);
+          newSet.delete(songId);
+          return newSet;
+        });
+      } else {
+        await socialAPI.likeSong(songId, userId);
+        setLikedSongs(prev => new Set(prev).add(songId));
+      }
+    } catch (error) {
+      console.error('Like toggle error:', error);
+    }
+  };
 
   const loadSongs = async () => {
     try {
       setLoading(true);
       let data;
       
-      // Try to fetch from API, fallback to mock data
-      try {
-        if (activeTab === 'trending') {
-          data = await exploreAPI.getTrending();
-        } else if (activeTab === 'hot') {
-          data = await exploreAPI.getHot();
-        } else {
-          data = await exploreAPI.getRecent();
-        }
-      } catch (error) {
-        console.log('API not available, using mock data');
-        // Mock data for demonstration
-        data = Array.from({ length: 12 }, (_, i) => ({
-          id: `mock-${activeTab}-${i}`,
-          title: `${activeTab === 'trending' ? 'Trending' : activeTab === 'hot' ? 'Hot' : 'Recent'} Song ${i + 1}`,
-          style: ['Pop', 'Electronic', 'Rock', 'Hip-Hop', 'Jazz', 'Classical'][Math.floor(Math.random() * 6)],
-          imageUrl: `https://images.unsplash.com/photo-${1511379938547 + i}?w=400&h=400&fit=crop`,
-          audioUrl: 'https://cdn1.suno.ai/mock_audio.mp3',
-          plays: Math.floor(Math.random() * 100000),
-          likes: Math.floor(Math.random() * 10000),
-          userId: 'guest',
-          createdAt: new Date().toISOString(),
-        }));
+      if (activeTab === 'trending') {
+        data = await exploreAPI.getTrending(20, selectedGenre, timeRange);
+      } else if (activeTab === 'hot') {
+        data = await exploreAPI.getHot();
+      } else {
+        data = await exploreAPI.getRecent();
       }
       
       setSongs(data);
@@ -74,24 +124,58 @@ const Explore = ({ setCurrentSong }) => {
         </div>
 
         {/* Tabs */}
-        <div className="flex gap-3 mb-8">
-          {tabs.map((tab) => {
-            const Icon = tab.icon;
-            return (
-              <button
-                key={tab.id}
-                onClick={() => setActiveTab(tab.id)}
-                className={`flex items-center gap-2 px-6 py-3 rounded-xl font-medium transition-all duration-200 ${
-                  activeTab === tab.id
-                    ? 'bg-gradient-to-r from-pink-500 to-orange-500 text-white'
-                    : 'bg-slate-800/50 text-slate-400 hover:text-white hover:bg-slate-700/50'
-                }`}
+        <div className="flex items-center justify-between mb-8">
+          <div className="flex gap-3">
+            {tabs.map((tab) => {
+              const Icon = tab.icon;
+              return (
+                <button
+                  key={tab.id}
+                  onClick={() => setActiveTab(tab.id)}
+                  className={`flex items-center gap-2 px-6 py-3 rounded-xl font-medium transition-all duration-200 hover-scale ${
+                    activeTab === tab.id
+                      ? 'bg-gradient-to-r from-pink-500 to-orange-500 text-white'
+                      : 'bg-slate-800/50 text-slate-400 hover:text-white hover:bg-slate-700/50'
+                  }`}
+                >
+                  <Icon className="w-5 h-5" />
+                  {tab.label}
+                </button>
+              );
+            })}
+          </div>
+          
+          {/* Filters (only for trending) */}
+          {activeTab === 'trending' && (
+            <div className="flex items-center gap-3">
+              <Filter className="w-5 h-5 text-slate-400" />
+              
+              {/* Time Range Filter */}
+              <select
+                value={timeRange}
+                onChange={(e) => setTimeRange(e.target.value)}
+                className="px-4 py-2 bg-slate-800 border border-slate-700 rounded-lg text-white outline-none focus:border-pink-500 transition-colors"
               >
-                <Icon className="w-5 h-5" />
-                {tab.label}
-              </button>
-            );
-          })}
+                {timeRanges.map(range => (
+                  <option key={range.value} value={range.value}>{range.label}</option>
+                ))}
+              </select>
+              
+              {/* Genre Filter */}
+              {genres.length > 0 && (
+                <select
+                  value={selectedGenre}
+                  onChange={(e) => setSelectedGenre(e.target.value)}
+                  className="px-4 py-2 bg-slate-800 border border-slate-700 rounded-lg text-white outline-none focus:border-pink-500 transition-colors"
+                >
+                  <option value="">All Genres</option>
+                  {genres.map(genre => (
+                    <option key={genre} value={genre}>{genre}</option>
+                  ))}
+                </select>
+              )}
+            </div>
+          )}
         </div>
 
         {/* Songs Grid */}
@@ -134,10 +218,24 @@ const Explore = ({ setCurrentSong }) => {
                       <span>{song.likes} likes</span>
                     </div>
                     <div className="flex items-center gap-2">
-                      <button className="text-slate-400 hover:text-pink-500 transition-colors">
-                        <Heart className="w-4 h-4" />
+                      <button 
+                        onClick={(e) => handleToggleLike(song.id, e)}
+                        className={`transition-all ${
+                          likedSongs.has(song.id)
+                            ? 'text-pink-500 hover:text-pink-600'
+                            : 'text-slate-400 hover:text-pink-500'
+                        }`}
+                      >
+                        <Heart className={`w-4 h-4 ${likedSongs.has(song.id) ? 'fill-pink-500' : ''}`} />
                       </button>
-                      <button className="text-slate-400 hover:text-white transition-colors">
+                      <button 
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          setSelectedSongForShare(song);
+                          setShareModalOpen(true);
+                        }}
+                        className="text-slate-400 hover:text-white transition-colors"
+                      >
                         <Share2 className="w-4 h-4" />
                       </button>
                     </div>
@@ -148,6 +246,16 @@ const Explore = ({ setCurrentSong }) => {
           </div>
         )}
       </div>
+      
+      {/* Share Modal */}
+      <ShareModal
+        isOpen={shareModalOpen}
+        onClose={() => {
+          setShareModalOpen(false);
+          setSelectedSongForShare(null);
+        }}
+        song={selectedSongForShare}
+      />
     </div>
   );
 };
