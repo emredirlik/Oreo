@@ -33,43 +33,84 @@ function App() {
       <BrowserRouter>
         <AuthProvider>
           <Routes>
-            {/* Public routes */}
+            {/* Public routes - No auth required */}
             <Route path="/login" element={<Login />} />
             <Route path="/register" element={<Register />} />
             
-            {/* Protected routes */}
+            {/* Protected Studio - Full screen */}
             <Route path="/studio" element={
               <ProtectedRoute>
                 <StudioFunctional />
               </ProtectedRoute>
             } />
             
-            {/* Other pages with sidebar - all protected */}
+            {/* Main layout with sidebar */}
             <Route path="*" element={
-              <ProtectedRoute>
-                <div className="flex">
-                  <Sidebar />
-                  <div className="flex-1 ml-64 pb-24">
-                    <Routes>
-                      <Route path="/" element={<Home setCurrentSong={setCurrentSong} />} />
-                      <Route path="/create" element={<CreateNew />} />
-                      <Route path="/ai-tools" element={<AITools />} />
-                      <Route path="/video-creator" element={<VideoCreator />} />
-                      <Route path="/video-to-song" element={<VideoToSong />} />
-                      <Route path="/distribution" element={<Distribution />} />
-                      <Route path="/artists" element={<ArtistCreator />} />
-                      <Route path="/pricing" element={<Pricing />} />
-                      <Route path="/library" element={<Library setCurrentSong={setCurrentSong} />} />
-                      <Route path="/explore" element={<Explore setCurrentSong={setCurrentSong} />} />
-                      <Route path="/radio" element={<Radio setCurrentSong={setCurrentSong} />} />
-                      <Route path="/profile" element={<Profile />} />
-                      <Route path="/settings" element={<Settings />} />
-                      <Route path="/admin" element={<Admin />} />
-                    </Routes>
-                  </div>
-                  <MusicPlayer currentSong={currentSong} />
+              <div className="flex">
+                <Sidebar />
+                <div className="flex-1 ml-64 pb-24">
+                  <Routes>
+                    {/* Public pages - Anyone can view */}
+                    <Route path="/" element={<Home setCurrentSong={setCurrentSong} />} />
+                    <Route path="/explore" element={<Explore setCurrentSong={setCurrentSong} />} />
+                    <Route path="/radio" element={<Radio setCurrentSong={setCurrentSong} />} />
+                    <Route path="/pricing" element={<Pricing />} />
+                    
+                    {/* Protected pages - Require login */}
+                    <Route path="/create" element={
+                      <ProtectedRoute>
+                        <CreateNew />
+                      </ProtectedRoute>
+                    } />
+                    <Route path="/ai-tools" element={
+                      <ProtectedRoute>
+                        <AITools />
+                      </ProtectedRoute>
+                    } />
+                    <Route path="/video-creator" element={
+                      <ProtectedRoute>
+                        <VideoCreator />
+                      </ProtectedRoute>
+                    } />
+                    <Route path="/video-to-song" element={
+                      <ProtectedRoute>
+                        <VideoToSong />
+                      </ProtectedRoute>
+                    } />
+                    <Route path="/distribution" element={
+                      <ProtectedRoute>
+                        <Distribution />
+                      </ProtectedRoute>
+                    } />
+                    <Route path="/artists" element={
+                      <ProtectedRoute>
+                        <ArtistCreator />
+                      </ProtectedRoute>
+                    } />
+                    <Route path="/library" element={
+                      <ProtectedRoute>
+                        <Library setCurrentSong={setCurrentSong} />
+                      </ProtectedRoute>
+                    } />
+                    <Route path="/profile" element={
+                      <ProtectedRoute>
+                        <Profile />
+                      </ProtectedRoute>
+                    } />
+                    <Route path="/settings" element={
+                      <ProtectedRoute>
+                        <Settings />
+                      </ProtectedRoute>
+                    } />
+                    <Route path="/admin" element={
+                      <ProtectedRoute>
+                        <Admin />
+                      </ProtectedRoute>
+                    } />
+                  </Routes>
                 </div>
-              </ProtectedRoute>
+                <MusicPlayer currentSong={currentSong} />
+              </div>
             } />
           </Routes>
           <Toaster />

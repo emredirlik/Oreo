@@ -86,23 +86,35 @@ const Sidebar = () => {
       <div className="p-4 border-t border-slate-800 space-y-2">
         <LanguageSelector />
         
-        <div className="flex items-center gap-3 px-4 py-3 bg-slate-800/50 rounded-xl mt-2">
-          <div className="w-10 h-10 rounded-full bg-gradient-to-br from-purple-500 to-pink-500 flex items-center justify-center text-white font-bold text-sm">
-            {user?.name?.charAt(0)?.toUpperCase() || 'U'}
-          </div>
-          <div className="flex-1">
-            <p className="text-sm font-medium text-white truncate">{user?.name || 'User'}</p>
-            <p className="text-xs text-slate-400">{user?.email || ''}</p>
-          </div>
-        </div>
-        
-        <button
-          onClick={handleLogout}
-          className="w-full flex items-center gap-3 px-4 py-3 rounded-xl text-slate-400 hover:text-white hover:bg-red-500/10 hover:border hover:border-red-500/30 transition-all duration-200"
-        >
-          <LogOut className="w-5 h-5" />
-          <span className="font-medium">{t('common.logout')}</span>
-        </button>
+        {user ? (
+          <>
+            <div className="flex items-center gap-3 px-4 py-3 bg-slate-800/50 rounded-xl mt-2">
+              <div className="w-10 h-10 rounded-full bg-gradient-to-br from-purple-500 to-pink-500 flex items-center justify-center text-white font-bold text-sm">
+                {user?.name?.charAt(0)?.toUpperCase() || 'U'}
+              </div>
+              <div className="flex-1">
+                <p className="text-sm font-medium text-white truncate">{user?.name || 'User'}</p>
+                <p className="text-xs text-slate-400">{user?.email || ''}</p>
+              </div>
+            </div>
+            
+            <button
+              onClick={handleLogout}
+              className="w-full flex items-center gap-3 px-4 py-3 rounded-xl text-slate-400 hover:text-white hover:bg-red-500/10 hover:border hover:border-red-500/30 transition-all duration-200"
+            >
+              <LogOut className="w-5 h-5" />
+              <span className="font-medium">{t('common.logout')}</span>
+            </button>
+          </>
+        ) : (
+          <button
+            onClick={() => navigate('/login')}
+            className="w-full flex items-center justify-center gap-3 px-4 py-3 rounded-xl bg-gradient-to-r from-pink-500 to-orange-500 hover:from-pink-600 hover:to-orange-600 text-white font-semibold transition-all duration-200"
+          >
+            <User className="w-5 h-5" />
+            <span>{t('common.login')}</span>
+          </button>
+        )}
       </div>
     </div>
   );

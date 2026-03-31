@@ -27,7 +27,7 @@ export const AuthProvider = ({ children }) => {
       );
       setUser(data);
     } catch (error) {
-      setUser(false);
+      setUser(null); // Set to null instead of false for guest mode
     } finally {
       setLoading(false);
     }
@@ -59,7 +59,7 @@ export const AuthProvider = ({ children }) => {
       {},
       { withCredentials: true }
     );
-    setUser(false);
+    setUser(null);
   };
 
   return (
