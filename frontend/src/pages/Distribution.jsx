@@ -17,6 +17,8 @@ const Distribution = () => {
   // Form state
   const [selectedSong, setSelectedSong] = useState(null);
   const [selectedPlatforms, setSelectedPlatforms] = useState([]);
+  const [albumArtwork, setAlbumArtwork] = useState(null);
+  const [artworkPreview, setArtworkPreview] = useState(null);
   const [metadata, setMetadata] = useState({
     artist: '',
     albumTitle: '',
@@ -24,7 +26,10 @@ const Distribution = () => {
     releaseDate: new Date().toISOString().split('T')[0],
     language: 'en',
     explicit: false,
-    copyright: '© 2025 All Rights Reserved'
+    copyright: '© 2025 All Rights Reserved',
+    isrc: '',
+    upc: '',
+    description: ''
   });
   const [submitting, setSubmitting] = useState(false);
 
@@ -68,6 +73,18 @@ const Distribution = () => {
         : [...prev, platformId]
     );
   };
+  
+  const handleArtworkUpload = (e) => {
+    const file = e.target.files[0];
+    if (file) {
+      setAlbumArtwork(file);
+      const reader = new FileReader();
+      reader.onloadend = () => {
+        setArtworkPreview(reader.result);
+      };
+      reader.readAsDataURL(file);
+    }
+  };
 
   const handleSubmitRelease = async () => {
     if (!selectedSong) {
@@ -83,6 +100,24 @@ const Distribution = () => {
       toast({
         title: 'No platforms selected',
         description: 'Please select at least one platform',
+        variant: 'destructive'
+      });
+      return;
+    }
+    
+    if (!albumArtwork) {
+      toast({
+        title: 'Album artwork required',
+        description: 'Please upload an album cover image',
+        variant: 'destructive'
+      });
+      return;
+    }
+    
+    if (!metadata.artist || !metadata.albumTitle) {
+      toast({
+        title: 'Missing information',
+        description: 'Please fill in artist name and album title',
         variant: 'destructive'
       });
       return;

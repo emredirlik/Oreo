@@ -1,8 +1,10 @@
 import React from 'react';
+import { useNavigate } from 'react-router-dom';
 import { User, Mail, Bell, Shield, CreditCard, LogOut } from 'lucide-react';
 import { Button } from '../components/ui/button';
 
 const Settings = () => {
+  const navigate = useNavigate();
   const settingSections = [
     {
       title: 'Account',
@@ -94,7 +96,8 @@ const Settings = () => {
                     <h3 className="text-white font-semibold mb-1">Free Plan</h3>
                     <p className="text-sm text-slate-400">Limited songs per month</p>
                   </div>
-                  <Button className="bg-gradient-to-r from-pink-500 to-orange-500 hover:scale-105 transition-transform">
+                  <Button className="bg-gradient-to-r from-pink-500 to-orange-500 hover:scale-105 transition-transform"
+                    onClick={() => navigate('/pricing')}>
                     Upgrade to Pro
                   </Button>
                 </div>

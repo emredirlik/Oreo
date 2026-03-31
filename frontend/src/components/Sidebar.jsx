@@ -5,6 +5,7 @@ import { useAuth } from '../contexts/AuthContext';
 import { useTranslation } from 'react-i18next';
 import { toast } from '../hooks/use-toast';
 import LanguageSelector from './LanguageSelector';
+import CreditDisplay from './CreditDisplay';
 
 const Sidebar = () => {
   const navigate = useNavigate();
@@ -88,6 +89,8 @@ const Sidebar = () => {
         
         {user ? (
           <>
+            <CreditDisplay />
+            
             <div className="flex items-center gap-3 px-4 py-3 bg-slate-800/50 rounded-xl mt-2">
               <div className="w-10 h-10 rounded-full bg-gradient-to-br from-purple-500 to-pink-500 flex items-center justify-center text-white font-bold text-sm">
                 {user?.name?.charAt(0)?.toUpperCase() || 'U'}

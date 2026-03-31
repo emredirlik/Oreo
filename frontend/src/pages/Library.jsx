@@ -72,6 +72,32 @@ const Library = ({ setCurrentSong }) => {
     }
   };
 
+  const handleDownloadSong = async (song, e) => {
+    e.stopPropagation();
+    
+    try {
+      // Create download link
+      const link = document.createElement('a');
+      link.href = song.audio_url || song.audioUrl;
+      link.download = `${song.title}.mp3`;
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+      
+      toast({
+        title: '⬇️ İndiriliyor',
+        description: `${song.title} indiriliyor...`
+      });
+    } catch (error) {
+      console.error('Download error:', error);
+      toast({
+        title: 'Hata',
+        description: 'İndirme başarısız oldu',
+        variant: 'destructive'
+      });
+    }
+  };
+
   const handleToggleLike = async (songId, e) => {
     e.stopPropagation();
     
