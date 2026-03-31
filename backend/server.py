@@ -7,7 +7,7 @@ import logging
 from pathlib import Path
 
 # Import route modules
-from routes import songs, explore, artists, marketing, social, distribution, video, activity, subscription, auth
+from routes import songs, explore, artists, marketing, social, distribution, video, activity, subscription, auth, admin
 
 ROOT_DIR = Path(__file__).parent
 load_dotenv(ROOT_DIR / '.env')
@@ -33,6 +33,7 @@ app.include_router(api_router)
 
 # Include feature routers (they already have /api prefix)
 app.include_router(auth.router)
+app.include_router(admin.router)
 app.include_router(songs.router)
 app.include_router(explore.router)
 app.include_router(artists.router)

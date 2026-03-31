@@ -21,6 +21,7 @@ import VideoToSong from "./pages/VideoToSong";
 import Pricing from "./pages/Pricing";
 import Login from "./pages/Login";
 import Register from "./pages/Register";
+import Admin from "./pages/Admin";
 import { Toaster } from "./components/ui/toaster";
 
 function App() {
@@ -62,6 +63,7 @@ function App() {
                       <Route path="/radio" element={<Radio setCurrentSong={setCurrentSong} />} />
                       <Route path="/profile" element={<Profile />} />
                       <Route path="/settings" element={<Settings />} />
+                      <Route path="/admin" element={<Admin />} />
                     </Routes>
                   </div>
                   <MusicPlayer currentSong={currentSong} />

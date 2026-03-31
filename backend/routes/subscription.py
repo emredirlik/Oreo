@@ -14,46 +14,56 @@ DB_NAME = os.environ.get('DB_NAME', 'suno_clone')
 client = AsyncIOMotorClient(MONGO_URL)
 db = client[DB_NAME]
 
-# Pricing Tiers
+# Pricing Tiers (Credit-based system with 20% profit margin)
+# Base costs (estimated): Song=$0.10, Video=$0.20, Distribution=$0.05
+# With 20% markup: Song=$0.12, Video=$0.24, Distribution=$0.06
 PLANS = {
     "free": {
         "name": "Free",
         "price": 0,
-        "songsPerMonth": 10,
+        "credits": 10,
         "features": [
-            "10 songs per month",
-            "Basic features",
-            "Watermarked downloads",
+            "10 kredi/ay (10 şarkı)",
+            "Temel özellikler",
+            "Filigran",
             "Community support"
         ]
     },
     "pro": {
         "name": "Pro",
-        "price": 9.99,
-        "songsPerMonth": 100,
+        "price": 15.99,
+        "credits": 100,
         "features": [
-            "100 songs per month",
-            "All AI features (DNA, Mood, Video-to-Song)",
-            "Watermark-free downloads",
+            "100 kredi/ay",
+            "Tüm AI özellikleri (DNA, Mood, Video-to-Song)",
+            "Filigransız indirme",
             "AI Marketing Assistant",
-            "Distribution (2 platforms)",
+            "Distribution (2 platform)",
             "Priority support"
         ]
     },
     "premium": {
         "name": "Premium",
-        "price": 29.99,
-        "songsPerMonth": -1,  # Unlimited
+        "price": 69.99,
+        "credits": 500,
         "features": [
-            "Unlimited songs",
-            "All features + Priority generation",
-            "Distribution (all platforms)",
-            "Advanced analytics",
-            "API access",
+            "500 kredi/ay",
+            "Tüm özellikler + Öncelikli üretim",
+            "Distribution (tüm platformlar)",
+            "Gelişmiş analytics",
+            "API erişimi",
             "Dedicated support",
-            "Custom artist DNA training"
+            "Özel artist DNA training"
         ]
     }
+}
+
+# Credit costs per action
+CREDIT_COSTS = {
+    "song_simple": 1,      # Simple song generation
+    "song_custom": 2,      # Custom song with advanced features
+    "video": 5,            # Video generation
+    "distribution": 3      # Distribution to platforms
 }
 
 class Subscription(BaseModel):
@@ -63,7 +73,8 @@ class Subscription(BaseModel):
     status: str  # "active", "canceled", "expired"
     currentPeriodStart: str
     currentPeriodEnd: str
-    songsUsedThisMonth: int
+    creditsUsed: int  # Changed from songsUsedThisMonth
+    creditsTotal: int  # Total credits for this plan
     createdAt: str
     updatedAt: str
 
@@ -89,7 +100,8 @@ async def get_user_subscription(user_id: str):
             "status": "active",
             "currentPeriodStart": datetime.now(timezone.utc).isoformat(),
             "currentPeriodEnd": (datetime.now(timezone.utc) + timedelta(days=30)).isoformat(),
-            "songsUsedThisMonth": 0,
+            "creditsUsed": 0,
+            "creditsTotal": PLANS["free"]["credits"],
             "createdAt": datetime.now(timezone.utc).isoformat(),
             "updatedAt": datetime.now(timezone.utc).isoformat()
         }
@@ -98,6 +110,7 @@ async def get_user_subscription(user_id: str):
     # Add plan details
     plan_details = PLANS.get(subscription["plan"], PLANS["free"])
     subscription["planDetails"] = plan_details
+    subscription["creditsRemaining"] = subscription.get("creditsTotal", 0) - subscription.get("creditsUsed", 0)
     
     return subscription
 
@@ -115,12 +128,15 @@ async def upgrade_subscription(user_id: str, update: SubscriptionUpdate):
     
     # Update subscription
     new_period_end = datetime.now(timezone.utc) + timedelta(days=30)
+    new_credits = PLANS[update.plan]["credits"]
     
     await db.subscriptions.update_one(
         {"userId": user_id},
         {
             "$set": {
                 "plan": update.plan,
+                "creditsTotal": new_credits,
+                "creditsUsed": 0,  # Reset on upgrade
                 "currentPeriodEnd": new_period_end.isoformat(),
                 "updatedAt": datetime.now(timezone.utc).isoformat()
             }
@@ -129,28 +145,31 @@ async def upgrade_subscription(user_id: str, update: SubscriptionUpdate):
     
     updated_subscription = await db.subscriptions.find_one({"userId": user_id}, {"_id": 0})
     updated_subscription["planDetails"] = PLANS[update.plan]
+    updated_subscription["creditsRemaining"] = new_credits
     
     return updated_subscription
 
-@router.post("/user/{user_id}/track-usage")
-async def track_song_usage(user_id: str):
-    """Increment song usage for current month"""
+@router.post("/user/{user_id}/use-credits")
+async def use_credits(user_id: str, credits: int = 1):
+    """Deduct credits for an action"""
     
     subscription = await db.subscriptions.find_one({"userId": user_id}, {"_id": 0})
     
     if not subscription:
         raise HTTPException(status_code=404, detail="Subscription not found")
     
-    # Check if we need to reset usage (new month)
+    # Check if we need to reset credits (new month)
     current_period_end = datetime.fromisoformat(subscription["currentPeriodEnd"].replace('Z', '+00:00'))
     
     if datetime.now(timezone.utc) > current_period_end:
-        # Reset usage and extend period
+        # Reset credits and extend period
+        plan_credits = PLANS[subscription["plan"]]["credits"]
         await db.subscriptions.update_one(
             {"userId": user_id},
             {
                 "$set": {
-                    "songsUsedThisMonth": 1,
+                    "creditsUsed": credits,
+                    "creditsTotal": plan_credits,
                     "currentPeriodStart": datetime.now(timezone.utc).isoformat(),
                     "currentPeriodEnd": (datetime.now(timezone.utc) + timedelta(days=30)).isoformat(),
                     "updatedAt": datetime.now(timezone.utc).isoformat()
@@ -158,20 +177,23 @@ async def track_song_usage(user_id: str):
             }
         )
     else:
-        # Increment usage
+        # Deduct credits
+        new_used = subscription.get("creditsUsed", 0) + credits
         await db.subscriptions.update_one(
             {"userId": user_id},
             {
-                "$inc": {"songsUsedThisMonth": 1},
-                "$set": {"updatedAt": datetime.now(timezone.utc).isoformat()}
+                "$set": {
+                    "creditsUsed": new_used,
+                    "updatedAt": datetime.now(timezone.utc).isoformat()
+                }
             }
         )
     
-    return {"message": "Usage tracked"}
+    return {"message": f"{credits} credits used"}
 
 @router.get("/user/{user_id}/can-create")
-async def can_create_song(user_id: str):
-    """Check if user can create a new song (within limits)"""
+async def can_create(user_id: str, credits_needed: int = 1):
+    """Check if user has enough credits"""
     
     subscription = await db.subscriptions.find_one({"userId": user_id}, {"_id": 0})
     
@@ -179,31 +201,29 @@ async def can_create_song(user_id: str):
         return {"canCreate": True, "reason": "No subscription found, allowing creation"}
     
     plan = subscription["plan"]
-    songs_used = subscription["songsUsedThisMonth"]
-    limit = PLANS[plan]["songsPerMonth"]
+    credits_used = subscription.get("creditsUsed", 0)
+    credits_total = subscription.get("creditsTotal", PLANS[plan]["credits"])
+    credits_remaining = credits_total - credits_used
     
-    # Unlimited (-1) or within limit
-    if limit == -1:
+    if credits_remaining >= credits_needed:
         return {
             "canCreate": True,
             "plan": plan,
-            "songsUsed": songs_used,
-            "limit": "unlimited"
-        }
-    
-    if songs_used >= limit:
-        return {
-            "canCreate": False,
-            "plan": plan,
-            "songsUsed": songs_used,
-            "limit": limit,
-            "reason": f"Monthly limit reached ({limit} songs)"
+            "creditsUsed": credits_used,
+            "creditsTotal": credits_total,
+            "creditsRemaining": credits_remaining
         }
     
     return {
-        "canCreate": True,
+        "canCreate": False,
         "plan": plan,
-        "songsUsed": songs_used,
-        "limit": limit,
-        "remaining": limit - songs_used
+        "creditsUsed": credits_used,
+        "creditsTotal": credits_total,
+        "creditsRemaining": credits_remaining,
+        "reason": f"Insufficient credits. Need {credits_needed}, have {credits_remaining}"
     }
+
+@router.get("/credit-costs")
+async def get_credit_costs():
+    """Get credit costs for different actions"""
+    return {"costs": CREDIT_COSTS}

@@ -109,9 +109,9 @@ const Pricing = () => {
               <span className="text-sm text-white">
                 Current Plan: <strong>{currentSubscription.planDetails.name}</strong>
               </span>
-              {currentSubscription.plan !== 'free' && (
+              {currentSubscription && (
                 <span className="text-xs text-slate-400">
-                  • {currentSubscription.songsUsedThisMonth}/{currentSubscription.planDetails.songsPerMonth === -1 ? '∞' : currentSubscription.planDetails.songsPerMonth} songs used
+                  • {currentSubscription.creditsUsed || 0}/{currentSubscription.creditsTotal || 0} kredi kullanıldı
                 </span>
               )}
             </div>
@@ -196,19 +196,19 @@ const Pricing = () => {
             
             <div className="bg-slate-800/50 rounded-xl p-6 border border-slate-700">
               <h3 className="text-lg font-semibold text-white mb-2">
-                Aylık limit biterse ne olur?
+                Aylık kredi limiti biterse ne olur?
               </h3>
               <p className="text-slate-400">
-                Free ve Pro planlarda aylık şarkı limitiniz biterse, bir sonraki ay başlangıcını bekleyebilir veya planınızı yükseltebilirsiniz.
+                Free ve Pro planlarda aylık krediniz biterse, bir sonraki ay başlangıcını bekleyebilir veya planınızı yükseltebilirsiniz.
               </p>
             </div>
             
             <div className="bg-slate-800/50 rounded-xl p-6 border border-slate-700">
               <h3 className="text-lg font-semibold text-white mb-2">
-                Premium planda gerçekten sınırsız mı?
+                Premium'da kaç kredi var?
               </h3>
               <p className="text-slate-400">
-                Evet! Premium planda aylık şarkı üretimi tamamen sınırsızdır. Üretim hızı ve tüm özellikler size açıktır.
+                Premium plan ayda 500 kredi sunuyor. 1 şarkı = 1 kredi, 1 video = 5 kredi, 1 distribution = 3 kredi.
               </p>
             </div>
           </div>
