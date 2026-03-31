@@ -12,7 +12,7 @@ import Explore from "./pages/Explore";
 import Radio from "./pages/Radio";
 import Profile from "./pages/Profile";
 import Settings from "./pages/Settings";
-import StudioFunctional from "./pages/StudioFunctional";
+import StudioFunctional from "./pages/StudioProfessional";
 import AITools from "./pages/AITools";
 import Distribution from "./pages/Distribution";
 import VideoCreator from "./pages/VideoCreator";
