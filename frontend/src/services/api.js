@@ -76,4 +76,37 @@ export const exploreAPI = {
   },
 };
 
+// Artists API
+export const artistsAPI = {
+  // Create a new artist
+  create: async (artistData) => {
+    const response = await api.post('/artists', artistData);
+    return response.data;
+  },
+
+  // Get all artists
+  getAll: async () => {
+    const response = await api.get('/artists');
+    return response.data;
+  },
+
+  // Get single artist
+  getOne: async (artistId) => {
+    const response = await api.get(`/artists/${artistId}`);
+    return response.data;
+  },
+
+  // Update artist
+  update: async (artistId, artistData) => {
+    const response = await api.put(`/artists/${artistId}`, artistData);
+    return response.data;
+  },
+
+  // Delete artist
+  delete: async (artistId) => {
+    const response = await api.delete(`/artists/${artistId}`);
+    return response.data;
+  },
+};
+
 export default api;

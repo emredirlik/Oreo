@@ -1,9 +1,9 @@
-import React, { useState, useRef } from 'react';
-import { Sparkles, Music, Plus, Upload, Mic, X, Play, Download, Share2, MoreVertical, Wand2, Volume2, ChevronDown, Info, UserCircle } from 'lucide-react';
+import React, { useState, useRef, useEffect } from 'react';
+import { Sparkles, Music, Plus, Upload, Mic, X, Play, Download, Share2, MoreVertical, Wand2, Volume2, ChevronDown, Info, UserCircle, Users } from 'lucide-react';
 import { Button } from '../components/ui/button';
 import { Textarea } from '../components/ui/textarea';
 import { toast } from '../hooks/use-toast';
-import { songsAPI } from '../services/api';
+import { songsAPI, artistsAPI } from '../services/api';
 import { Slider } from '../components/ui/slider';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '../components/ui/tabs';
 
@@ -14,6 +14,16 @@ const CreateNew = () => {
   const [generatedSongs, setGeneratedSongs] = useState([]);
   const fileInputRef = useRef(null);
   const voiceInputRef = useRef(null);
+  
+  // Artist DNA System
+  const [artists, setArtists] = useState([]);
+  const [selectedArtist, setSelectedArtist] = useState(null);
+  
+  // Mood Mapping System
+  const [moodHappiness, setMoodHappiness] = useState(50); // 0-100: Sad to Happy
+  const [moodEnergy, setMoodEnergy] = useState(50); // 0-100: Calm to Energetic
+  const [moodBrightness, setMoodBrightness] = useState(50); // 0-100: Dark to Bright
+  const [useMoodMapping, setUseMoodMapping] = useState(false);
   
   // Custom mode settings
   const [lyrics, setLyrics] = useState('');
@@ -46,6 +56,53 @@ const CreateNew = () => {
   const [remixMode, setRemixMode] = useState(false);
   const [remixGenre, setRemixGenre] = useState('');
   const [vibeTransferSong, setVibeTransferSong] = useState(null);
+
+  // Load artists on mount
+  useEffect(() => {
+    loadArtists();
+  }, []);
+
+  const loadArtists = async () => {
+    try {
+      const data = await artistsAPI.getAll();
+      setArtists(data);
+    } catch (error) {
+      console.error('Failed to load artists:', error);
+    }
+  };
+
+  const generateMoodPrompt = () => {
+    const moodDescriptors = [];
+    
+    // Happiness axis
+    if (moodHappiness < 30) {
+      moodDescriptors.push('melancholic', 'somber', 'sad');
+    } else if (moodHappiness > 70) {
+      moodDescriptors.push('joyful', 'cheerful', 'uplifting');
+    } else {
+      moodDescriptors.push('balanced', 'neutral');
+    }
+    
+    // Energy axis
+    if (moodEnergy < 30) {
+      moodDescriptors.push('calm', 'slow-paced', 'relaxed');
+    } else if (moodEnergy > 70) {
+      moodDescriptors.push('energetic', 'fast-paced', 'dynamic');
+    } else {
+      moodDescriptors.push('moderate tempo');
+    }
+    
+    // Brightness axis
+    if (moodBrightness < 30) {
+      moodDescriptors.push('dark', 'mysterious', 'brooding');
+    } else if (moodBrightness > 70) {
+      moodDescriptors.push('bright', 'vibrant', 'radiant');
+    } else {
+      moodDescriptors.push('atmospheric');
+    }
+    
+    return `Mood: ${moodDescriptors.join(', ')}`;
+  };
 
   const generateRandomLyrics = () => {
     const templates = [
@@ -232,11 +289,47 @@ Watch this story unfold`
     setIsGenerating(true);
     
     try {
+      // Build Artist DNA enhanced prompt
+      let enhancedPrompt = mode === 'simple' ? prompt : null;
+      let enhancedStyle = mode === 'custom' ? style : prompt;
+      
+      // Add Mood Mapping if enabled
+      let moodContext = '';
+      if (useMoodMapping) {
+        moodContext = generateMoodPrompt() + '\n';
+      }
+      
+      if (selectedArtist) {
+        const dnaContext = `
+Artist DNA: ${selectedArtist.name}
+Voice: ${selectedArtist.voiceCharacter}
+Signature Instruments: ${selectedArtist.instruments.join(', ')}
+Genres: ${selectedArtist.genres.join(', ')}
+Emotional Tone: ${selectedArtist.emotionalTone}
+Energy: ${selectedArtist.energy}/10
+${selectedArtist.bioStyle ? `Style: ${selectedArtist.bioStyle}` : ''}
+---
+`;
+        
+        if (mode === 'simple') {
+          enhancedPrompt = moodContext + dnaContext + prompt;
+        } else {
+          enhancedStyle = moodContext + dnaContext + style;
+        }
+      } else if (useMoodMapping) {
+        // Only mood, no artist
+        if (mode === 'simple') {
+          enhancedPrompt = moodContext + prompt;
+        } else {
+          enhancedStyle = moodContext + style;
+        }
+      }
+      
       const songData = {
         mode,
-        prompt: mode === 'simple' ? prompt : null,
+        prompt: enhancedPrompt,
         lyrics: mode === 'custom' && !instrumental ? lyrics : null,
-        style: mode === 'custom' ? style : prompt,
+        style: enhancedStyle,
         excludeStyles: mode === 'custom' ? excludeStyles : null,
         instrumental,
         title: customTitle || null,
@@ -244,7 +337,8 @@ Watch this story unfold`
         styleInfluence,
         weirdness,
         audioInfluence,
-        generateCount: 2
+        generateCount: 2,
+        artistId: selectedArtist?.id || null
       };
       
       const response = await songsAPI.generate(songData);
@@ -252,7 +346,9 @@ Watch this story unfold`
       
       toast({
         title: '🎵 Generating 2 versions',
-        description: 'Your songs will be ready in 30-60 seconds'
+        description: selectedArtist 
+          ? `Using ${selectedArtist.name}'s DNA profile`
+          : 'Your songs will be ready in 30-60 seconds'
       });
       
       // Start polling immediately
@@ -349,6 +445,134 @@ Watch this story unfold`
           
           {/* Mode Selector - Simple vs Custom */}
           <div className="max-w-3xl mx-auto mb-6">
+            {/* Artist DNA Selector */}
+            {artists.length > 0 && (
+              <div className="bg-black/30 backdrop-blur-md rounded-2xl border border-white/10 p-4 mb-4">
+                <div className="flex items-center gap-3">
+                  <Users className="w-5 h-5 text-pink-400" />
+                  <label className="text-sm font-semibold text-white">Sanal Sanatçı DNA</label>
+                  <select
+                    value={selectedArtist?.id || ''}
+                    onChange={(e) => {
+                      const artist = artists.find(a => a.id === e.target.value);
+                      setSelectedArtist(artist || null);
+                      if (artist) {
+                        toast({
+                          title: `🎭 ${artist.name} seçildi`,
+                          description: `DNA özellikleri otomatik eklenecek`
+                        });
+                      }
+                    }}
+                    className="flex-1 px-4 py-2 bg-white/5 border border-white/10 rounded-lg text-white outline-none focus:border-pink-500"
+                  >
+                    <option value="">Sanatçı seçilmedi (Manuel)</option>
+                    {artists.map(artist => (
+                      <option key={artist.id} value={artist.id}>
+                        🎭 {artist.name} — {artist.voiceCharacter} • {artist.genres.slice(0, 2).join(', ')}
+                      </option>
+                    ))}
+                  </select>
+                </div>
+                {selectedArtist && (
+                  <div className="mt-3 p-3 bg-gradient-to-br from-pink-500/10 to-purple-500/10 border border-pink-500/20 rounded-lg">
+                    <p className="text-xs text-white/70 mb-1">
+                      <strong className="text-white">Aktif DNA:</strong> {selectedArtist.instruments.join(', ')} • 
+                      {selectedArtist.emotionalTone} • Enerji {selectedArtist.energy}/10
+                    </p>
+                    {selectedArtist.bioStyle && (
+                      <p className="text-xs text-white/60 italic">"{selectedArtist.bioStyle}"</p>
+                    )}
+                  </div>
+                )}
+              </div>
+            )}
+            
+            {/* Mood Mapping */}
+            <div className="bg-black/30 backdrop-blur-md rounded-2xl border border-white/10 p-4 mb-4">
+              <div className="flex items-center justify-between mb-3">
+                <div className="flex items-center gap-2">
+                  <Sparkles className="w-5 h-5 text-purple-400" />
+                  <label className="text-sm font-semibold text-white">Ruh Hali Haritası</label>
+                </div>
+                <label className="flex items-center gap-2 cursor-pointer">
+                  <input
+                    type="checkbox"
+                    checked={useMoodMapping}
+                    onChange={(e) => setUseMoodMapping(e.target.checked)}
+                    className="w-4 h-4 rounded accent-purple-500"
+                  />
+                  <span className="text-xs text-white/70">Aktif</span>
+                </label>
+              </div>
+              
+              {useMoodMapping && (
+                <div className="space-y-4 mt-4">
+                  {/* Happiness Slider */}
+                  <div>
+                    <div className="flex items-center justify-between mb-2">
+                      <span className="text-xs text-white/60">Üzgün</span>
+                      <span className="text-sm font-semibold text-white">
+                        {moodHappiness < 30 ? '😢 Hüzünlü' : moodHappiness > 70 ? '😊 Mutlu' : '😐 Dengeli'}
+                      </span>
+                      <span className="text-xs text-white/60">Mutlu</span>
+                    </div>
+                    <input
+                      type="range"
+                      min="0"
+                      max="100"
+                      value={moodHappiness}
+                      onChange={(e) => setMoodHappiness(parseInt(e.target.value))}
+                      className="w-full h-2 bg-gradient-to-r from-blue-500 via-gray-500 to-yellow-500 rounded-lg appearance-none cursor-pointer"
+                    />
+                  </div>
+                  
+                  {/* Energy Slider */}
+                  <div>
+                    <div className="flex items-center justify-between mb-2">
+                      <span className="text-xs text-white/60">Sakin</span>
+                      <span className="text-sm font-semibold text-white">
+                        {moodEnergy < 30 ? '😌 Sakin' : moodEnergy > 70 ? '⚡ Enerjik' : '🎵 Orta'}
+                      </span>
+                      <span className="text-xs text-white/60">Enerjik</span>
+                    </div>
+                    <input
+                      type="range"
+                      min="0"
+                      max="100"
+                      value={moodEnergy}
+                      onChange={(e) => setMoodEnergy(parseInt(e.target.value))}
+                      className="w-full h-2 bg-gradient-to-r from-green-500 via-orange-500 to-red-500 rounded-lg appearance-none cursor-pointer"
+                    />
+                  </div>
+                  
+                  {/* Brightness Slider */}
+                  <div>
+                    <div className="flex items-center justify-between mb-2">
+                      <span className="text-xs text-white/60">Karanlık</span>
+                      <span className="text-sm font-semibold text-white">
+                        {moodBrightness < 30 ? '🌑 Karanlık' : moodBrightness > 70 ? '☀️ Parlak' : '🌤️ Atmosferik'}
+                      </span>
+                      <span className="text-xs text-white/60">Parlak</span>
+                    </div>
+                    <input
+                      type="range"
+                      min="0"
+                      max="100"
+                      value={moodBrightness}
+                      onChange={(e) => setMoodBrightness(parseInt(e.target.value))}
+                      className="w-full h-2 bg-gradient-to-r from-gray-800 via-gray-500 to-white rounded-lg appearance-none cursor-pointer"
+                    />
+                  </div>
+                  
+                  <div className="mt-3 p-2 bg-purple-500/10 border border-purple-500/20 rounded-lg">
+                    <p className="text-xs text-white/70">
+                      <strong className="text-purple-300">Mood Prompt:</strong> {generateMoodPrompt()}
+                    </p>
+                  </div>
+                </div>
+              )}
+            </div>
+            
             <div className="flex items-center justify-center gap-4 mb-6">
               <button
                 onClick={() => setMode('simple')}

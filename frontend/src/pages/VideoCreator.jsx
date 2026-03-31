@@ -1,7 +1,8 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { Video, Sparkles, Upload, Film, Wand2, Download, Play, Image, Music } from 'lucide-react';
 import { Button } from '../components/ui/button';
 import { toast } from '../hooks/use-toast';
+import { songsAPI } from '../services/api';
 
 const VideoCreator = () => {
   const [selectedSong, setSelectedSong] = useState(null);
@@ -11,10 +12,37 @@ const VideoCreator = () => {
   const [generatedVideo, setGeneratedVideo] = useState(null);
   const [generationProgress, setGenerationProgress] = useState(0);
   const [showLibrary, setShowLibrary] = useState(false);
-  const [librarySongs, setLibrarySongs] = useState([
-    { id: '1', title: 'Mock Generated Song', artist: 'AI', duration: '3:24' },
-    { id: '2', title: 'Summer Vibes', artist: 'AI', duration: '2:58' }
-  ]);
+  const [librarySongs, setLibrarySongs] = useState([]);
+
+  // Load library songs and check localStorage for pre-selected song
+  useEffect(() => {
+    const loadLibrary = async () => {
+      try {
+        const songs = await songsAPI.getAll();
+        setLibrarySongs(songs);
+      } catch (error) {
+        console.error('Failed to load library:', error);
+      }
+    };
+
+    loadLibrary();
+
+    // Check if song was selected from Library page
+    const preSelectedSong = localStorage.getItem('videoCreatorSong');
+    if (preSelectedSong) {
+      try {
+        const song = JSON.parse(preSelectedSong);
+        setSelectedSong(song);
+        localStorage.removeItem('videoCreatorSong'); // Clear after use
+        toast({
+          title: '🎵 Song loaded',
+          description: `Ready to create video for "${song.title}"`
+        });
+      } catch (error) {
+        console.error('Failed to parse selected song:', error);
+      }
+    }
+  }, []);
 
   const videoStyles = [
     { id: 'cinematic', name: 'Cinematic', description: 'Movie-like visuals with dramatic shots' },

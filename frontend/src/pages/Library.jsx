@@ -256,7 +256,7 @@ const Library = ({ setCurrentSong }) => {
                     <span>{song.likes} likes</span>
                   </div>
                   
-                  {/* Download button */}
+                  {/* Download, Share, Video, Distribution buttons */}
                   <div className="mt-3 pt-3 border-t border-slate-700/50 flex items-center gap-2">
                     <button
                       onClick={(e) => handleDownload(song, e)}
@@ -271,6 +271,24 @@ const Library = ({ setCurrentSong }) => {
                     >
                       <Share2 className="w-3 h-3" />
                       Share
+                    </button>
+                  </div>
+                  
+                  {/* Video & Distribution buttons */}
+                  <div className="mt-2 flex items-center gap-2">
+                    <button
+                      onClick={(e) => handleCreateVideo(song, e)}
+                      className="flex-1 flex items-center justify-center gap-2 px-3 py-2 bg-gradient-to-r from-purple-500/10 to-pink-500/10 hover:from-purple-500/20 hover:to-pink-500/20 border border-purple-500/30 rounded-lg text-purple-300 hover:text-purple-200 transition-colors text-xs"
+                    >
+                      <Video className="w-3 h-3" />
+                      Create Video
+                    </button>
+                    <button
+                      onClick={(e) => handleDistribute(song, e)}
+                      className="flex-1 flex items-center justify-center gap-2 px-3 py-2 bg-gradient-to-r from-blue-500/10 to-cyan-500/10 hover:from-blue-500/20 hover:to-cyan-500/20 border border-blue-500/30 rounded-lg text-blue-300 hover:text-blue-200 transition-colors text-xs"
+                    >
+                      <Send className="w-3 h-3" />
+                      Distribute
                     </button>
                   </div>
                 </div>
@@ -325,18 +343,40 @@ const Library = ({ setCurrentSong }) => {
                         <button
                           onClick={() => handlePlaySong(song)}
                           className="p-2 text-slate-400 hover:text-white transition-colors"
+                          title="Play"
                         >
                           <Play className="w-4 h-4" />
                         </button>
-                        <button className="p-2 text-slate-400 hover:text-pink-500 transition-colors">
+                        <button 
+                          className="p-2 text-slate-400 hover:text-pink-500 transition-colors"
+                          title="Like"
+                        >
                           <Heart className="w-4 h-4" />
                         </button>
-                        <button className="p-2 text-slate-400 hover:text-white transition-colors">
+                        <button 
+                          onClick={(e) => handleCreateVideo(song, e)}
+                          className="p-2 text-slate-400 hover:text-purple-400 transition-colors"
+                          title="Create Video"
+                        >
+                          <Video className="w-4 h-4" />
+                        </button>
+                        <button 
+                          onClick={(e) => handleDistribute(song, e)}
+                          className="p-2 text-slate-400 hover:text-blue-400 transition-colors"
+                          title="Distribute"
+                        >
+                          <Send className="w-4 h-4" />
+                        </button>
+                        <button 
+                          className="p-2 text-slate-400 hover:text-white transition-colors"
+                          title="Share"
+                        >
                           <Share2 className="w-4 h-4" />
                         </button>
                         <button
                           onClick={(e) => handleDelete(song.id, e)}
                           className="p-2 text-slate-400 hover:text-red-500 transition-colors"
+                          title="Delete"
                         >
                           <Trash2 className="w-4 h-4" />
                         </button>
