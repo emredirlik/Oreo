@@ -1,0 +1,96 @@
+{
+  "common": {
+    "login": "Login",
+    "register": "Register",
+    "logout": "Logout",
+    "email": "Email",
+    "password": "Password",
+    "name": "Name",
+    "welcome": "Welcome!",
+    "loading": "Loading..."
+  },
+  "nav": {
+    "home": "Home",
+    "create": "Create",
+    "studio": "Studio",
+    "artists": "My Artists",
+    "aiTools": "AI Tools",
+    "videoToSong": "Video to Song",
+    "videoCreator": "Video Creator",
+    "distribution": "Distribution",
+    "library": "Library",
+    "explore": "Explore",
+    "radio": "Radio",
+    "pricing": "Pricing",
+    "profile": "Profile",
+    "settings": "Settings",
+    "admin": "Admin"
+  },
+  "home": {
+    "title": "Music Production Factory",
+    "subtitle": "Create, distribute and monetize professional music with 15+ AI features",
+    "stats": {
+      "songs": "Total Songs",
+      "artists": "Artists",
+      "releases": "Releases",
+      "favorites": "Favorites"
+    },
+    "actions": {
+      "createSong": "Create Song",
+      "videoToSong": "Video to Song",
+      "createArtist": "Create Artist",
+      "distribution": "Distribution"
+    }
+  },
+  "auth": {
+    "loginTitle": "Login to your account",
+    "registerTitle": "Create new account",
+    "loginSuccess": "Successfully logged in",
+    "registerSuccess": "Account created successfully",
+    "loginFailed": "Login failed",
+    "registerFailed": "Registration failed",
+    "logoutSuccess": "See you later!",
+    "noAccount": "Don't have an account?",
+    "haveAccount": "Already have an account?",
+    "loggingIn": "Logging in...",
+    "registering": "Registering..."
+  },
+  "pricing": {
+    "title": "Choose the Right Plan",
+    "subtitle": "Music production factory offers exactly what you need",
+    "currentPlan": "Current Plan",
+    "creditsUsed": "credits used",
+    "popular": "MOST POPULAR",
+    "currentPlanBtn": "Current Plan",
+    "start": "Start",
+    "upgrade": "Upgrade",
+    "faq": {
+      "title": "Frequently Asked Questions",
+      "q1": "Can I change my plan anytime?",
+      "a1": "Yes! You can upgrade or downgrade your plan anytime. Changes take effect immediately.",
+      "q2": "What happens if monthly credit limit runs out?",
+      "a2": "On Free and Pro plans, if your monthly credits run out, you can wait for next month or upgrade your plan.",
+      "q3": "How many credits in Premium?",
+      "a3": "Premium plan offers 500 credits per month. 1 song = 1 credit, 1 video = 5 credits, 1 distribution = 3 credits."
+    }
+  },
+  "admin": {
+    "title": "Admin Panel",
+    "subtitle": "User and system management",
+    "stats": {
+      "totalUsers": "Total Users",
+      "proUsers": "Pro Users",
+      "totalSongs": "Total Songs",
+      "monthlyRevenue": "Monthly Revenue"
+    },
+    "users": {
+      "title": "Users",
+      "email": "Email",
+      "name": "Name",
+      "plan": "Plan",
+      "credits": "Credits",
+      "registered": "Registered",
+      "actions": "Actions"
+    }
+  }
+}

@@ -23,6 +23,7 @@ import Login from "./pages/Login";
 import Register from "./pages/Register";
 import Admin from "./pages/Admin";
 import { Toaster } from "./components/ui/toaster";
+import './i18n/config'; // Import i18n config
 
 function App() {
   const [currentSong, setCurrentSong] = useState(null);

@@ -1,0 +1,96 @@
+{
+  "common": {
+    "login": "Se connecter",
+    "register": "S'inscrire",
+    "logout": "Se déconnecter",
+    "email": "Email",
+    "password": "Mot de passe",
+    "name": "Nom",
+    "welcome": "Bienvenue!",
+    "loading": "Chargement..."
+  },
+  "nav": {
+    "home": "Accueil",
+    "create": "Créer",
+    "studio": "Studio",
+    "artists": "Mes Artistes",
+    "aiTools": "Outils IA",
+    "videoToSong": "Vidéo vers Chanson",
+    "videoCreator": "Créateur de Vidéo",
+    "distribution": "Distribution",
+    "library": "Bibliothèque",
+    "explore": "Explorer",
+    "radio": "Radio",
+    "pricing": "Tarifs",
+    "profile": "Profil",
+    "settings": "Paramètres",
+    "admin": "Admin"
+  },
+  "home": {
+    "title": "Usine de Production Musicale",
+    "subtitle": "Créez, distribuez et monétisez de la musique professionnelle avec 15+ fonctionnalités IA",
+    "stats": {
+      "songs": "Total Chansons",
+      "artists": "Artistes",
+      "releases": "Sorties",
+      "favorites": "Favoris"
+    },
+    "actions": {
+      "createSong": "Créer une Chanson",
+      "videoToSong": "Vidéo vers Chanson",
+      "createArtist": "Créer un Artiste",
+      "distribution": "Distribution"
+    }
+  },
+  "auth": {
+    "loginTitle": "Connectez-vous à votre compte",
+    "registerTitle": "Créer un nouveau compte",
+    "loginSuccess": "Connecté avec succès",
+    "registerSuccess": "Compte créé avec succès",
+    "loginFailed": "Échec de la connexion",
+    "registerFailed": "Échec de l'inscription",
+    "logoutSuccess": "À bientôt!",
+    "noAccount": "Vous n'avez pas de compte?",
+    "haveAccount": "Vous avez déjà un compte?",
+    "loggingIn": "Connexion en cours...",
+    "registering": "Inscription en cours..."
+  },
+  "pricing": {
+    "title": "Choisissez le Bon Plan",
+    "subtitle": "L'usine de production musicale offre exactement ce dont vous avez besoin",
+    "currentPlan": "Plan Actuel",
+    "creditsUsed": "crédits utilisés",
+    "popular": "LE PLUS POPULAIRE",
+    "currentPlanBtn": "Plan Actuel",
+    "start": "Commencer",
+    "upgrade": "Mettre à niveau",
+    "faq": {
+      "title": "Questions Fréquemment Posées",
+      "q1": "Puis-je changer mon plan à tout moment?",
+      "a1": "Oui! Vous pouvez mettre à niveau ou rétrograder votre plan à tout moment. Les modifications prennent effet immédiatement.",
+      "q2": "Que se passe-t-il si la limite de crédit mensuelle est épuisée?",
+      "a2": "Sur les plans Free et Pro, si vos crédits mensuels sont épuisés, vous pouvez attendre le mois suivant ou mettre à niveau votre plan.",
+      "q3": "Combien de crédits dans Premium?",
+      "a3": "Le plan Premium offre 500 crédits par mois. 1 chanson = 1 crédit, 1 vidéo = 5 crédits, 1 distribution = 3 crédits."
+    }
+  },
+  "admin": {
+    "title": "Panneau Admin",
+    "subtitle": "Gestion des utilisateurs et du système",
+    "stats": {
+      "totalUsers": "Total Utilisateurs",
+      "proUsers": "Utilisateurs Pro",
+      "totalSongs": "Total Chansons",
+      "monthlyRevenue": "Revenu Mensuel"
+    },
+    "users": {
+      "title": "Utilisateurs",
+      "email": "Email",
+      "name": "Nom",
+      "plan": "Plan",
+      "credits": "Crédits",
+      "registered": "Inscrit",
+      "actions": "Actions"
+    }
+  }
+}

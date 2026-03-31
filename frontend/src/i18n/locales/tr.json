@@ -1,0 +1,96 @@
+{
+  "common": {
+    "login": "Giriş Yap",
+    "register": "Kayıt Ol",
+    "logout": "Çıkış Yap",
+    "email": "Email",
+    "password": "Şifre",
+    "name": "İsim",
+    "welcome": "Hoş geldiniz!",
+    "loading": "Yükleniyor..."
+  },
+  "nav": {
+    "home": "Home",
+    "create": "Create",
+    "studio": "Studio",
+    "artists": "Sanatçılarım",
+    "aiTools": "AI Tools",
+    "videoToSong": "Video to Song",
+    "videoCreator": "Video Creator",
+    "distribution": "Distribution",
+    "library": "Library",
+    "explore": "Explore",
+    "radio": "Radio",
+    "pricing": "Pricing",
+    "profile": "Profile",
+    "settings": "Settings",
+    "admin": "Admin"
+  },
+  "home": {
+    "title": "Müzik Üretim Fabrikası",
+    "subtitle": "15+ AI özelliği ile profesyonel müzik üret, dağıt ve para kazan",
+    "stats": {
+      "songs": "Toplam Şarkı",
+      "artists": "Sanatçılar",
+      "releases": "Yayınlar",
+      "favorites": "Favoriler"
+    },
+    "actions": {
+      "createSong": "Şarkı Oluştur",
+      "videoToSong": "Video to Song",
+      "createArtist": "Sanatçı Oluştur",
+      "distribution": "Distribution"
+    }
+  },
+  "auth": {
+    "loginTitle": "Hesabınıza giriş yapın",
+    "registerTitle": "Yeni hesap oluşturun",
+    "loginSuccess": "Başarıyla giriş yaptınız",
+    "registerSuccess": "Hesabınız başarıyla oluşturuldu",
+    "loginFailed": "Giriş başarısız",
+    "registerFailed": "Kayıt başarısız",
+    "logoutSuccess": "Görüşürüz!",
+    "noAccount": "Hesabınız yok mu?",
+    "haveAccount": "Zaten hesabınız var mı?",
+    "loggingIn": "Giriş yapılıyor...",
+    "registering": "Kayıt yapılıyor..."
+  },
+  "pricing": {
+    "title": "Doğru Planı Seçin",
+    "subtitle": "Müzik üretim fabrikası size tam olarak ihtiyacınız olanı sunar",
+    "currentPlan": "Current Plan",
+    "creditsUsed": "kredi kullanıldı",
+    "popular": "EN POPÜLER",
+    "currentPlanBtn": "Mevcut Plan",
+    "start": "Başlat",
+    "upgrade": "Yükselt",
+    "faq": {
+      "title": "Sık Sorulan Sorular",
+      "q1": "Planımı istediğim zaman değiştirebilir miyim?",
+      "a1": "Evet! Planınızı istediğiniz zaman yükseltebilir veya düşürebilirsiniz. Değişiklikler anında geçerli olur.",
+      "q2": "Aylık kredi limiti biterse ne olur?",
+      "a2": "Free ve Pro planlarda aylık krediniz biterse, bir sonraki ay başlangıcını bekleyebilir veya planınızı yükseltebilirsiniz.",
+      "q3": "Premium'da kaç kredi var?",
+      "a3": "Premium plan ayda 500 kredi sunuyor. 1 şarkı = 1 kredi, 1 video = 5 kredi, 1 distribution = 3 kredi."
+    }
+  },
+  "admin": {
+    "title": "Admin Panel",
+    "subtitle": "Kullanıcı ve sistem yönetimi",
+    "stats": {
+      "totalUsers": "Toplam Kullanıcı",
+      "proUsers": "Pro Kullanıcı",
+      "totalSongs": "Toplam Şarkı",
+      "monthlyRevenue": "Aylık Gelir"
+    },
+    "users": {
+      "title": "Kullanıcılar",
+      "email": "Email",
+      "name": "İsim",
+      "plan": "Plan",
+      "credits": "Kredi",
+      "registered": "Kayıt",
+      "actions": "İşlemler"
+    }
+  }
+}

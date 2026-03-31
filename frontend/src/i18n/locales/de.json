@@ -1,0 +1,96 @@
+{
+  "common": {
+    "login": "Anmelden",
+    "register": "Registrieren",
+    "logout": "Abmelden",
+    "email": "E-Mail",
+    "password": "Passwort",
+    "name": "Name",
+    "welcome": "Willkommen!",
+    "loading": "Wird geladen..."
+  },
+  "nav": {
+    "home": "Startseite",
+    "create": "Erstellen",
+    "studio": "Studio",
+    "artists": "Meine Künstler",
+    "aiTools": "KI-Tools",
+    "videoToSong": "Video zu Song",
+    "videoCreator": "Video-Ersteller",
+    "distribution": "Vertrieb",
+    "library": "Bibliothek",
+    "explore": "Erkunden",
+    "radio": "Radio",
+    "pricing": "Preise",
+    "profile": "Profil",
+    "settings": "Einstellungen",
+    "admin": "Admin"
+  },
+  "home": {
+    "title": "Musikproduktionsfabrik",
+    "subtitle": "Erstellen, verteilen und monetarisieren Sie professionelle Musik mit 15+ KI-Funktionen",
+    "stats": {
+      "songs": "Gesamtzahl Songs",
+      "artists": "Künstler",
+      "releases": "Veröffentlichungen",
+      "favorites": "Favoriten"
+    },
+    "actions": {
+      "createSong": "Song erstellen",
+      "videoToSong": "Video zu Song",
+      "createArtist": "Künstler erstellen",
+      "distribution": "Vertrieb"
+    }
+  },
+  "auth": {
+    "loginTitle": "Melden Sie sich bei Ihrem Konto an",
+    "registerTitle": "Neues Konto erstellen",
+    "loginSuccess": "Erfolgreich angemeldet",
+    "registerSuccess": "Konto erfolgreich erstellt",
+    "loginFailed": "Anmeldung fehlgeschlagen",
+    "registerFailed": "Registrierung fehlgeschlagen",
+    "logoutSuccess": "Bis bald!",
+    "noAccount": "Sie haben kein Konto?",
+    "haveAccount": "Haben Sie bereits ein Konto?",
+    "loggingIn": "Anmeldung läuft...",
+    "registering": "Registrierung läuft..."
+  },
+  "pricing": {
+    "title": "Wählen Sie den richtigen Plan",
+    "subtitle": "Musikproduktionsfabrik bietet genau das, was Sie brauchen",
+    "currentPlan": "Aktueller Plan",
+    "creditsUsed": "Credits verwendet",
+    "popular": "AM BELIEBTESTEN",
+    "currentPlanBtn": "Aktueller Plan",
+    "start": "Starten",
+    "upgrade": "Upgrade",
+    "faq": {
+      "title": "Häufig gestellte Fragen",
+      "q1": "Kann ich meinen Plan jederzeit ändern?",
+      "a1": "Ja! Sie können Ihren Plan jederzeit upgraden oder downgraden. Änderungen werden sofort wirksam.",
+      "q2": "Was passiert, wenn das monatliche Kreditlimit aufgebraucht ist?",
+      "a2": "Bei Free- und Pro-Plänen können Sie auf den nächsten Monat warten oder Ihren Plan upgraden.",
+      "q3": "Wie viele Credits hat Premium?",
+      "a3": "Der Premium-Plan bietet 500 Credits pro Monat. 1 Song = 1 Credit, 1 Video = 5 Credits, 1 Distribution = 3 Credits."
+    }
+  },
+  "admin": {
+    "title": "Admin-Panel",
+    "subtitle": "Benutzer- und Systemverwaltung",
+    "stats": {
+      "totalUsers": "Gesamtbenutzer",
+      "proUsers": "Pro-Benutzer",
+      "totalSongs": "Gesamtzahl Songs",
+      "monthlyRevenue": "Monatlicher Umsatz"
+    },
+    "users": {
+      "title": "Benutzer",
+      "email": "E-Mail",
+      "name": "Name",
+      "plan": "Plan",
+      "credits": "Credits",
+      "registered": "Registriert",
+      "actions": "Aktionen"
+    }
+  }
+}

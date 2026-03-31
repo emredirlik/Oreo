@@ -1,0 +1,96 @@
+{
+  "common": {
+    "login": "Iniciar sesión",
+    "register": "Registrarse",
+    "logout": "Cerrar sesión",
+    "email": "Correo electrónico",
+    "password": "Contraseña",
+    "name": "Nombre",
+    "welcome": "¡Bienvenido!",
+    "loading": "Cargando..."
+  },
+  "nav": {
+    "home": "Inicio",
+    "create": "Crear",
+    "studio": "Estudio",
+    "artists": "Mis Artistas",
+    "aiTools": "Herramientas IA",
+    "videoToSong": "Video a Canción",
+    "videoCreator": "Creador de Video",
+    "distribution": "Distribución",
+    "library": "Biblioteca",
+    "explore": "Explorar",
+    "radio": "Radio",
+    "pricing": "Precios",
+    "profile": "Perfil",
+    "settings": "Configuración",
+    "admin": "Admin"
+  },
+  "home": {
+    "title": "Fábrica de Producción Musical",
+    "subtitle": "Crea, distribuye y monetiza música profesional con más de 15 funciones de IA",
+    "stats": {
+      "songs": "Canciones Totales",
+      "artists": "Artistas",
+      "releases": "Lanzamientos",
+      "favorites": "Favoritos"
+    },
+    "actions": {
+      "createSong": "Crear Canción",
+      "videoToSong": "Video a Canción",
+      "createArtist": "Crear Artista",
+      "distribution": "Distribución"
+    }
+  },
+  "auth": {
+    "loginTitle": "Inicia sesión en tu cuenta",
+    "registerTitle": "Crear nueva cuenta",
+    "loginSuccess": "Sesión iniciada correctamente",
+    "registerSuccess": "Cuenta creada correctamente",
+    "loginFailed": "Error al iniciar sesión",
+    "registerFailed": "Error al registrarse",
+    "logoutSuccess": "¡Hasta luego!",
+    "noAccount": "¿No tienes una cuenta?",
+    "haveAccount": "¿Ya tienes una cuenta?",
+    "loggingIn": "Iniciando sesión...",
+    "registering": "Registrando..."
+  },
+  "pricing": {
+    "title": "Elige el Plan Correcto",
+    "subtitle": "La fábrica de producción musical ofrece exactamente lo que necesitas",
+    "currentPlan": "Plan Actual",
+    "creditsUsed": "créditos usados",
+    "popular": "MÁS POPULAR",
+    "currentPlanBtn": "Plan Actual",
+    "start": "Comenzar",
+    "upgrade": "Actualizar",
+    "faq": {
+      "title": "Preguntas Frecuentes",
+      "q1": "¿Puedo cambiar mi plan en cualquier momento?",
+      "a1": "¡Sí! Puedes actualizar o degradar tu plan en cualquier momento. Los cambios surten efecto inmediatamente.",
+      "q2": "¿Qué sucede si se agota el límite de crédito mensual?",
+      "a2": "En los planes Free y Pro, si se agotan tus créditos mensuales, puedes esperar al siguiente mes o actualizar tu plan.",
+      "q3": "¿Cuántos créditos tiene Premium?",
+      "a3": "El plan Premium ofrece 500 créditos por mes. 1 canción = 1 crédito, 1 video = 5 créditos, 1 distribución = 3 créditos."
+    }
+  },
+  "admin": {
+    "title": "Panel de Admin",
+    "subtitle": "Gestión de usuarios y sistema",
+    "stats": {
+      "totalUsers": "Total Usuarios",
+      "proUsers": "Usuarios Pro",
+      "totalSongs": "Total Canciones",
+      "monthlyRevenue": "Ingresos Mensuales"
+    },
+    "users": {
+      "title": "Usuarios",
+      "email": "Correo",
+      "name": "Nombre",
+      "plan": "Plan",
+      "credits": "Créditos",
+      "registered": "Registrado",
+      "actions": "Acciones"
+    }
+  }
+}

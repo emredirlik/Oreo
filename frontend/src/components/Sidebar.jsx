@@ -2,19 +2,22 @@ import React from 'react';
 import { Home, Music, Library, Radio, Compass, User, Settings, Plus, Layers, Sparkles, Globe, Users, Film, DollarSign, LogOut, Shield } from 'lucide-react';
 import { useNavigate, useLocation } from 'react-router-dom';
 import { useAuth } from '../contexts/AuthContext';
+import { useTranslation } from 'react-i18next';
 import { toast } from '../hooks/use-toast';
+import LanguageSelector from './LanguageSelector';
 
 const Sidebar = () => {
   const navigate = useNavigate();
   const location = useLocation();
   const { user, logout } = useAuth();
+  const { t } = useTranslation();
 
   const handleLogout = async () => {
     try {
       await logout();
       toast({
-        title: '👋 Görüşürüz!',
-        description: 'Başarıyla çıkış yaptınız',
+        title: t('auth.logoutSuccess'),
+        description: t('auth.logoutSuccess'),
       });
       navigate('/login');
     } catch (error) {
@@ -23,21 +26,21 @@ const Sidebar = () => {
   };
 
   const menuItems = [
-    { icon: Home, label: 'Home', path: '/' },
-    { icon: Plus, label: 'Create', path: '/create' },
-    { icon: Layers, label: 'Studio', path: '/studio' },
-    { icon: Users, label: 'Sanatçılarım', path: '/artists', badge: 'DNA' },
-    { icon: Sparkles, label: 'AI Tools', path: '/ai-tools' },
-    { icon: Film, label: 'Video to Song', path: '/video-to-song', badge: 'NEW' },
-    { icon: Globe, label: 'Video Creator', path: '/video-creator' },
-    { icon: Globe, label: 'Distribution', path: '/distribution' },
-    { icon: Library, label: 'Library', path: '/library' },
-    { icon: Compass, label: 'Explore', path: '/explore' },
-    { icon: Radio, label: 'Radio', path: '/radio' },
-    { icon: DollarSign, label: 'Pricing', path: '/pricing', badge: 'PRO' },
-    ...(user?.role === 'admin' ? [{ icon: Shield, label: 'Admin', path: '/admin', badge: 'ADMIN' }] : []),
-    { icon: User, label: 'Profile', path: '/profile' },
-    { icon: Settings, label: 'Settings', path: '/settings' }
+    { icon: Home, label: t('nav.home'), path: '/' },
+    { icon: Plus, label: t('nav.create'), path: '/create' },
+    { icon: Layers, label: t('nav.studio'), path: '/studio' },
+    { icon: Users, label: t('nav.artists'), path: '/artists', badge: 'DNA' },
+    { icon: Sparkles, label: t('nav.aiTools'), path: '/ai-tools' },
+    { icon: Film, label: t('nav.videoToSong'), path: '/video-to-song', badge: 'NEW' },
+    { icon: Globe, label: t('nav.videoCreator'), path: '/video-creator' },
+    { icon: Globe, label: t('nav.distribution'), path: '/distribution' },
+    { icon: Library, label: t('nav.library'), path: '/library' },
+    { icon: Compass, label: t('nav.explore'), path: '/explore' },
+    { icon: Radio, label: t('nav.radio'), path: '/radio' },
+    { icon: DollarSign, label: t('nav.pricing'), path: '/pricing', badge: 'PRO' },
+    ...(user?.role === 'admin' ? [{ icon: Shield, label: t('nav.admin'), path: '/admin', badge: 'ADMIN' }] : []),
+    { icon: User, label: t('nav.profile'), path: '/profile' },
+    { icon: Settings, label: t('nav.settings'), path: '/settings' }
   ];
 
   return (
@@ -81,7 +84,9 @@ const Sidebar = () => {
 
       {/* User Section */}
       <div className="p-4 border-t border-slate-800 space-y-2">
-        <div className="flex items-center gap-3 px-4 py-3 bg-slate-800/50 rounded-xl">
+        <LanguageSelector />
+        
+        <div className="flex items-center gap-3 px-4 py-3 bg-slate-800/50 rounded-xl mt-2">
           <div className="w-10 h-10 rounded-full bg-gradient-to-br from-purple-500 to-pink-500 flex items-center justify-center text-white font-bold text-sm">
             {user?.name?.charAt(0)?.toUpperCase() || 'U'}
           </div>
@@ -96,7 +101,7 @@ const Sidebar = () => {
           className="w-full flex items-center gap-3 px-4 py-3 rounded-xl text-slate-400 hover:text-white hover:bg-red-500/10 hover:border hover:border-red-500/30 transition-all duration-200"
         >
           <LogOut className="w-5 h-5" />
-          <span className="font-medium">Çıkış Yap</span>
+          <span className="font-medium">{t('common.logout')}</span>
         </button>
       </div>
     </div>
