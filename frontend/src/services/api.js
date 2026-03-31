@@ -202,4 +202,32 @@ export const distributionAPI = {
   },
 };
 
+// Video API
+export const videoAPI = {
+  // Upload video
+  uploadVideo: async (file) => {
+    const formData = new FormData();
+    formData.append('file', file);
+    
+    const response = await api.post('/video/upload', formData, {
+      headers: {
+        'Content-Type': 'multipart/form-data',
+      },
+    });
+    return response.data;
+  },
+  
+  // Get video analysis
+  getAnalysis: async (videoId) => {
+    const response = await api.get(`/video/analysis/${videoId}`);
+    return response.data;
+  },
+  
+  // Delete video
+  deleteVideo: async (videoId) => {
+    const response = await api.delete(`/video/videos/${videoId}`);
+    return response.data;
+  },
+};
+
 export default api;
