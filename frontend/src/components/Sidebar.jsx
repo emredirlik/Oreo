@@ -1,10 +1,26 @@
 import React from 'react';
-import { Home, Music, Library, Radio, Compass, User, Settings, Plus, Layers, Sparkles, Globe, Users, Film, DollarSign } from 'lucide-react';
+import { Home, Music, Library, Radio, Compass, User, Settings, Plus, Layers, Sparkles, Globe, Users, Film, DollarSign, LogOut } from 'lucide-react';
 import { useNavigate, useLocation } from 'react-router-dom';
+import { useAuth } from '../contexts/AuthContext';
+import { toast } from '../hooks/use-toast';
 
 const Sidebar = () => {
   const navigate = useNavigate();
   const location = useLocation();
+  const { user, logout } = useAuth();
+
+  const handleLogout = async () => {
+    try {
+      await logout();
+      toast({
+        title: '👋 Görüşürüz!',
+        description: 'Başarıyla çıkış yaptınız',
+      });
+      navigate('/login');
+    } catch (error) {
+      console.error('Logout failed:', error);
+    }
+  };
 
   const menuItems = [
     { icon: Home, label: 'Home', path: '/' },
@@ -63,14 +79,24 @@ const Sidebar = () => {
       </nav>
 
       {/* User Section */}
-      <div className="p-4 border-t border-slate-800">
+      <div className="p-4 border-t border-slate-800 space-y-2">
         <div className="flex items-center gap-3 px-4 py-3 bg-slate-800/50 rounded-xl">
-          <div className="w-10 h-10 rounded-full bg-gradient-to-br from-purple-500 to-pink-500" />
+          <div className="w-10 h-10 rounded-full bg-gradient-to-br from-purple-500 to-pink-500 flex items-center justify-center text-white font-bold text-sm">
+            {user?.name?.charAt(0)?.toUpperCase() || 'U'}
+          </div>
           <div className="flex-1">
-            <p className="text-sm font-medium text-white">Guest User</p>
-            <p className="text-xs text-slate-400">Free Plan</p>
+            <p className="text-sm font-medium text-white truncate">{user?.name || 'User'}</p>
+            <p className="text-xs text-slate-400">{user?.email || ''}</p>
           </div>
         </div>
+        
+        <button
+          onClick={handleLogout}
+          className="w-full flex items-center gap-3 px-4 py-3 rounded-xl text-slate-400 hover:text-white hover:bg-red-500/10 hover:border hover:border-red-500/30 transition-all duration-200"
+        >
+          <LogOut className="w-5 h-5" />
+          <span className="font-medium">Çıkış Yap</span>
+        </button>
       </div>
     </div>
   );

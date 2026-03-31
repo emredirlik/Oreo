@@ -1,6 +1,8 @@
 import React, { useState } from "react";
 import "./App.css";
 import { BrowserRouter, Routes, Route } from "react-router-dom";
+import { AuthProvider } from "./contexts/AuthContext";
+import ProtectedRoute from "./components/ProtectedRoute";
 import Sidebar from "./components/Sidebar";
 import MusicPlayer from "./components/MusicPlayer";
 import Home from "./pages/Home";
@@ -17,6 +19,8 @@ import VideoCreator from "./pages/VideoCreator";
 import ArtistCreator from "./pages/ArtistCreator";
 import VideoToSong from "./pages/VideoToSong";
 import Pricing from "./pages/Pricing";
+import Login from "./pages/Login";
+import Register from "./pages/Register";
 import { Toaster } from "./components/ui/toaster";
 
 function App() {
@@ -25,36 +29,48 @@ function App() {
   return (
     <div className="App">
       <BrowserRouter>
-        <Routes>
-          {/* Studio - Full screen without sidebar */}
-          <Route path="/studio" element={<StudioFunctional />} />
-          
-          {/* Other pages with sidebar */}
-          <Route path="*" element={
-            <div className="flex">
-              <Sidebar />
-              <div className="flex-1 ml-64 pb-24">
-                <Routes>
-                  <Route path="/" element={<Home setCurrentSong={setCurrentSong} />} />
-                  <Route path="/create" element={<CreateNew />} />
-                  <Route path="/ai-tools" element={<AITools />} />
-                  <Route path="/video-creator" element={<VideoCreator />} />
-                  <Route path="/video-to-song" element={<VideoToSong />} />
-                  <Route path="/distribution" element={<Distribution />} />
-                  <Route path="/artists" element={<ArtistCreator />} />
-                  <Route path="/pricing" element={<Pricing />} />
-                  <Route path="/library" element={<Library setCurrentSong={setCurrentSong} />} />
-                  <Route path="/explore" element={<Explore setCurrentSong={setCurrentSong} />} />
-                  <Route path="/radio" element={<Radio setCurrentSong={setCurrentSong} />} />
-                  <Route path="/profile" element={<Profile />} />
-                  <Route path="/settings" element={<Settings />} />
-                </Routes>
-              </div>
-              <MusicPlayer currentSong={currentSong} />
-            </div>
-          } />
-        </Routes>
-        <Toaster />
+        <AuthProvider>
+          <Routes>
+            {/* Public routes */}
+            <Route path="/login" element={<Login />} />
+            <Route path="/register" element={<Register />} />
+            
+            {/* Protected routes */}
+            <Route path="/studio" element={
+              <ProtectedRoute>
+                <StudioFunctional />
+              </ProtectedRoute>
+            } />
+            
+            {/* Other pages with sidebar - all protected */}
+            <Route path="*" element={
+              <ProtectedRoute>
+                <div className="flex">
+                  <Sidebar />
+                  <div className="flex-1 ml-64 pb-24">
+                    <Routes>
+                      <Route path="/" element={<Home setCurrentSong={setCurrentSong} />} />
+                      <Route path="/create" element={<CreateNew />} />
+                      <Route path="/ai-tools" element={<AITools />} />
+                      <Route path="/video-creator" element={<VideoCreator />} />
+                      <Route path="/video-to-song" element={<VideoToSong />} />
+                      <Route path="/distribution" element={<Distribution />} />
+                      <Route path="/artists" element={<ArtistCreator />} />
+                      <Route path="/pricing" element={<Pricing />} />
+                      <Route path="/library" element={<Library setCurrentSong={setCurrentSong} />} />
+                      <Route path="/explore" element={<Explore setCurrentSong={setCurrentSong} />} />
+                      <Route path="/radio" element={<Radio setCurrentSong={setCurrentSong} />} />
+                      <Route path="/profile" element={<Profile />} />
+                      <Route path="/settings" element={<Settings />} />
+                    </Routes>
+                  </div>
+                  <MusicPlayer currentSong={currentSong} />
+                </div>
+              </ProtectedRoute>
+            } />
+          </Routes>
+          <Toaster />
+        </AuthProvider>
       </BrowserRouter>
     </div>
   );
