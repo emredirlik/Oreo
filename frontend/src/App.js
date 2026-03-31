@@ -16,6 +16,7 @@ import Distribution from "./pages/Distribution";
 import VideoCreator from "./pages/VideoCreator";
 import ArtistCreator from "./pages/ArtistCreator";
 import VideoToSong from "./pages/VideoToSong";
+import Pricing from "./pages/Pricing";
 import { Toaster } from "./components/ui/toaster";
 
 function App() {
@@ -41,6 +42,7 @@ function App() {
                   <Route path="/video-to-song" element={<VideoToSong />} />
                   <Route path="/distribution" element={<Distribution />} />
                   <Route path="/artists" element={<ArtistCreator />} />
+                  <Route path="/pricing" element={<Pricing />} />
                   <Route path="/library" element={<Library setCurrentSong={setCurrentSong} />} />
                   <Route path="/explore" element={<Explore setCurrentSong={setCurrentSong} />} />
                   <Route path="/radio" element={<Radio setCurrentSong={setCurrentSong} />} />

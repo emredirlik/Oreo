@@ -1,13 +1,23 @@
 import React, { useState, useEffect } from 'react';
-import { Sparkles, TrendingUp, Clock, Music2, Loader2 } from 'lucide-react';
-import { songsAPI, exploreAPI } from '../services/api';
+import { 
+  Music, Play, Clock, Sparkles, TrendingUp, Users, Film, Globe,
+  Heart, Star, BarChart3, Zap, Mic, Wand2, Radio, Award
+} from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
+import { songsAPI, artistsAPI, distributionAPI, socialAPI } from '../services/api';
+import { Button } from '../components/ui/button';
 
 const Home = ({ setCurrentSong }) => {
   const navigate = useNavigate();
   const [recentSongs, setRecentSongs] = useState([]);
-  const [trendingSongs, setTrendingSongs] = useState([]);
+  const [stats, setStats] = useState({
+    totalSongs: 0,
+    totalArtists: 0,
+    totalReleases: 0,
+    totalFavorites: 0
+  });
   const [loading, setLoading] = useState(true);
+  const userId = 'guest_user';
 
   useEffect(() => {
     loadData();
@@ -16,151 +26,249 @@ const Home = ({ setCurrentSong }) => {
   const loadData = async () => {
     try {
       setLoading(true);
-      const [recent, trending] = await Promise.all([
+      const [songs, artists, releases, favorites] = await Promise.all([
         songsAPI.getAll(),
-        exploreAPI.getTrending(4)
+        artistsAPI.getAll(),
+        distributionAPI.getAllReleases(),
+        socialAPI.getFavorites(userId)
       ]);
-      setRecentSongs(recent.slice(0, 3));
-      setTrendingSongs(trending);
+
+      setRecentSongs(songs.slice(0, 6));
+      setStats({
+        totalSongs: songs.length,
+        totalArtists: artists.length,
+        totalReleases: releases.length,
+        totalFavorites: favorites.length
+      });
     } catch (error) {
-      console.error('Error loading data:', error);
+      console.error('Failed to load data:', error);
     } finally {
       setLoading(false);
     }
   };
 
-  const handlePlaySong = async (song) => {
+  const handlePlaySong = (song) => {
     setCurrentSong(song);
-    try {
-      await songsAPI.play(song.id);
-    } catch (error) {
-      console.error('Error tracking play:', error);
-    }
   };
 
-  if (loading) {
-    return (
-      <div className="min-h-screen bg-gradient-to-br from-slate-950 via-slate-900 to-slate-950 flex items-center justify-center">
-        <Loader2 className="w-12 h-12 text-pink-500 animate-spin" />
-      </div>
-    );
-  }
+  const features = [
+    {
+      icon: Users,
+      title: 'Sanal Sanatçı DNA',
+      description: 'Benzersiz müzikal kimliğe sahip AI sanatçılar oluştur',
+      color: 'from-pink-500 to-rose-500',
+      path: '/artists'
+    },
+    {
+      icon: Film,
+      title: 'Video to Song',
+      description: 'Video yükle, AI otomatik soundtrack oluştursun',
+      color: 'from-purple-500 to-pink-500',
+      path: '/video-to-song',
+      badge: 'NEW'
+    },
+    {
+      icon: Sparkles,
+      title: 'Mood Mapping',
+      description: 'Ruh haline göre müzik üret',
+      color: 'from-blue-500 to-cyan-500',
+      path: '/create'
+    },
+    {
+      icon: Wand2,
+      title: 'AI Pazarlama',
+      description: 'Viral stratejiler ve hashtag önerileri',
+      color: 'from-orange-500 to-amber-500',
+      path: '/create'
+    },
+    {
+      icon: Globe,
+      title: 'Distribution',
+      description: '6 platformda müziğini yayınla',
+      color: 'from-green-500 to-emerald-500',
+      path: '/distribution'
+    },
+    {
+      icon: Mic,
+      title: 'Studio (DAW)',
+      description: 'Profesyonel kayıt ve düzenleme',
+      color: 'from-indigo-500 to-purple-500',
+      path: '/studio'
+    }
+  ];
+
+  const quickActions = [
+    { icon: Music, label: 'Şarkı Oluştur', path: '/create', color: 'from-pink-500 to-orange-500' },
+    { icon: Film, label: 'Video to Song', path: '/video-to-song', color: 'from-purple-500 to-pink-500' },
+    { icon: Users, label: 'Sanatçı Oluştur', path: '/artists', color: 'from-blue-500 to-cyan-500' },
+    { icon: Globe, label: 'Distribution', path: '/distribution', color: 'from-green-500 to-emerald-500' }
+  ];
 
   return (
     <div className="min-h-screen bg-gradient-to-br from-slate-950 via-slate-900 to-slate-950">
-      {/* Hero Section */}
-      <div className="relative overflow-hidden">
+      {/* Hero Section - Müzik Fabrikası */}
+      <div className="relative overflow-hidden border-b border-slate-800">
         <div className="absolute inset-0 bg-gradient-to-r from-pink-500/10 via-purple-500/10 to-orange-500/10" />
         <div className="relative px-8 py-16">
-          <div className="max-w-4xl mx-auto text-center">
-            <div className="inline-flex items-center gap-2 px-4 py-2 bg-slate-800/50 rounded-full border border-slate-700 mb-6 animate-fade-in-down">
-              <Sparkles className="w-4 h-4 text-pink-400" />
-              <span className="text-sm text-slate-300">AI-Powered Music Generation</span>
+          <div className="max-w-6xl mx-auto">
+            <div className="text-center mb-12 animate-fade-in-down">
+              <div className="inline-flex items-center gap-2 px-4 py-2 bg-slate-800/50 rounded-full border border-slate-700 mb-6">
+                <Zap className="w-4 h-4 text-yellow-400 animate-pulse" />
+                <span className="text-sm text-slate-300">AI-Powered Müzik Fabrikası</span>
+              </div>
+              <h1 className="text-6xl font-bold text-white mb-6 leading-tight">
+                Müzik Üretim
+                <br />
+                <span className="bg-gradient-to-r from-pink-500 via-purple-500 to-orange-500 bg-clip-text text-transparent animate-gradient">
+                  Fabrikası
+                </span>
+              </h1>
+              <p className="text-xl text-slate-400 mb-8">
+                15+ AI özelliği ile profesyonel müzik üret, dağıt ve para kazan
+              </p>
             </div>
-            <h1 className="text-6xl font-bold text-white mb-6 leading-tight animate-fade-in-up">
-              Make any song you
-              <br />
-              <span className="bg-gradient-to-r from-pink-500 via-purple-500 to-orange-500 bg-clip-text text-transparent animate-gradient">
-                can imagine
-              </span>
-            </h1>
-            <p className="text-xl text-slate-400 mb-8 animate-fade-in-up animation-delay-200">
-              Start with a simple prompt or dive into our pro editing tools,
-              <br />
-              your next track is just a step away.
-            </p>
-            <button
-              onClick={() => navigate('/create')}
-              className="px-8 py-4 bg-gradient-to-r from-pink-500 to-orange-500 text-white font-semibold rounded-2xl hover:scale-105 transition-transform duration-200 shadow-lg shadow-pink-500/25 animate-fade-in-up animation-delay-300 button-ripple hover-glow"
-            >
-              Start Creating
-            </button>
+
+            {/* Stats Dashboard */}
+            <div className="grid grid-cols-4 gap-6 mb-12">
+              <div className="bg-slate-800/50 backdrop-blur-sm rounded-2xl p-6 border border-slate-700 hover-lift animate-fade-in-up">
+                <div className="flex items-center gap-3 mb-2">
+                  <Music className="w-6 h-6 text-pink-400" />
+                  <span className="text-sm text-slate-400">Toplam Şarkı</span>
+                </div>
+                <p className="text-3xl font-bold text-white">{stats.totalSongs}</p>
+              </div>
+              <div className="bg-slate-800/50 backdrop-blur-sm rounded-2xl p-6 border border-slate-700 hover-lift animate-fade-in-up animation-delay-100">
+                <div className="flex items-center gap-3 mb-2">
+                  <Users className="w-6 h-6 text-purple-400" />
+                  <span className="text-sm text-slate-400">Sanatçılar</span>
+                </div>
+                <p className="text-3xl font-bold text-white">{stats.totalArtists}</p>
+              </div>
+              <div className="bg-slate-800/50 backdrop-blur-sm rounded-2xl p-6 border border-slate-700 hover-lift animate-fade-in-up animation-delay-200">
+                <div className="flex items-center gap-3 mb-2">
+                  <Globe className="w-6 h-6 text-blue-400" />
+                  <span className="text-sm text-slate-400">Yayınlar</span>
+                </div>
+                <p className="text-3xl font-bold text-white">{stats.totalReleases}</p>
+              </div>
+              <div className="bg-slate-800/50 backdrop-blur-sm rounded-2xl p-6 border border-slate-700 hover-lift animate-fade-in-up animation-delay-300">
+                <div className="flex items-center gap-3 mb-2">
+                  <Star className="w-6 h-6 text-yellow-400" />
+                  <span className="text-sm text-slate-400">Favoriler</span>
+                </div>
+                <p className="text-3xl font-bold text-white">{stats.totalFavorites}</p>
+              </div>
+            </div>
+
+            {/* Quick Actions */}
+            <div className="grid grid-cols-4 gap-4 animate-fade-in-up animation-delay-400">
+              {quickActions.map((action, index) => {
+                const Icon = action.icon;
+                return (
+                  <button
+                    key={action.label}
+                    onClick={() => navigate(action.path)}
+                    className={`p-6 rounded-2xl bg-gradient-to-r ${action.color} hover:scale-105 transition-all duration-300 button-ripple`}
+                  >
+                    <Icon className="w-8 h-8 text-white mb-2 mx-auto" />
+                    <p className="text-white font-semibold text-sm">{action.label}</p>
+                  </button>
+                );
+              })}
+            </div>
           </div>
         </div>
       </div>
 
-      {/* Recent Creations */}
+      {/* Features Showcase */}
       <div className="px-8 py-12">
-        <div className="flex items-center gap-3 mb-6 animate-slide-in-left">
-          <Clock className="w-6 h-6 text-pink-400" />
-          <h2 className="text-2xl font-bold text-white">Recent Creations</h2>
-        </div>
-        <div className="grid grid-cols-3 gap-6">
-          {recentSongs.map((song, index) => (
-            <div
-              key={song.id}
-              className={`group bg-slate-800/50 rounded-2xl p-6 border border-slate-700 hover:border-pink-500/50 transition-all duration-300 cursor-pointer hover-lift animate-fade-in-up`}
-              style={{ animationDelay: `${index * 100}ms` }}
-              onClick={() => handlePlaySong(song)}
-            >
-              <div className="relative mb-4 overflow-hidden rounded-xl">
-                <img
-                  src={song.imageUrl}
-                  alt={song.title}
-                  className="w-full h-48 object-cover group-hover:scale-110 transition-transform duration-300"
-                />
-                <div className="absolute inset-0 bg-gradient-to-t from-black/60 to-transparent" />
-                <button className="absolute bottom-4 right-4 w-12 h-12 bg-gradient-to-r from-pink-500 to-orange-500 rounded-full flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity">
-                  <Music2 className="w-6 h-6 text-white" />
-                </button>
-              </div>
-              <h3 className="text-lg font-semibold text-white mb-2">{song.title}</h3>
-              <p className="text-sm text-slate-400 mb-3">{song.style}</p>
-              <div className="flex items-center justify-between text-xs text-slate-500">
-                <span>{song.plays.toLocaleString()} plays</span>
-                <span>{song.likes} likes</span>
-              </div>
-            </div>
-          ))}
-        </div>
-      </div>
+        <div className="max-w-6xl mx-auto">
+          <div className="mb-8 animate-slide-in-left">
+            <h2 className="text-3xl font-bold text-white mb-2 flex items-center gap-3">
+              <Sparkles className="w-8 h-8 text-pink-400" />
+              Özellikler
+            </h2>
+            <p className="text-slate-400">Müzik üretiminde yeni nesil AI araçları</p>
+          </div>
 
-      {/* Trending */}
-      <div className="px-8 py-12">
-        <div className="flex items-center gap-3 mb-6">
-          <TrendingUp className="w-6 h-6 text-orange-400" />
-          <h2 className="text-2xl font-bold text-white">Trending Now</h2>
-        </div>
-        <div className="grid grid-cols-4 gap-6">
-          {trendingSongs.map((song) => (
-            <div
-              key={song.id}
-              className="group bg-slate-800/50 rounded-2xl overflow-hidden border border-slate-700 hover:border-orange-500/50 transition-all duration-300 cursor-pointer"
-              onClick={() => handlePlaySong(song)}
-            >
-              <div className="relative">
-                <img
-                  src={song.imageUrl}
-                  alt={song.title}
-                  className="w-full h-40 object-cover group-hover:scale-110 transition-transform duration-300"
-                />
-                <div className="absolute inset-0 bg-gradient-to-t from-black/80 to-transparent" />
-                <div className="absolute bottom-0 left-0 right-0 p-4">
-                  <h3 className="text-sm font-semibold text-white mb-1">{song.title}</h3>
-                  <p className="text-xs text-slate-300">{song.artist}</p>
+          <div className="grid grid-cols-3 gap-6 mb-12">
+            {features.map((feature, index) => {
+              const Icon = feature.icon;
+              return (
+                <div
+                  key={feature.title}
+                  onClick={() => navigate(feature.path)}
+                  className="group bg-slate-800/50 rounded-2xl p-6 border border-slate-700 hover:border-pink-500/50 transition-all cursor-pointer hover-lift animate-fade-in-up"
+                  style={{ animationDelay: `${index * 100}ms` }}
+                >
+                  <div className="relative">
+                    <div className={`w-14 h-14 rounded-xl bg-gradient-to-br ${feature.color} flex items-center justify-center mb-4`}>
+                      <Icon className="w-7 h-7 text-white" />
+                    </div>
+                    {feature.badge && (
+                      <span className="absolute top-0 right-0 px-2 py-1 bg-pink-500 text-white text-xs font-bold rounded-full">
+                        {feature.badge}
+                      </span>
+                    )}
+                  </div>
+                  <h3 className="text-lg font-bold text-white mb-2">{feature.title}</h3>
+                  <p className="text-sm text-slate-400">{feature.description}</p>
+                </div>
+              );
+            })}
+          </div>
+
+          {/* Recent Creations */}
+          <div className="mb-8 animate-slide-in-left">
+            <div className="flex items-center justify-between">
+              <div>
+                <h2 className="text-3xl font-bold text-white mb-2 flex items-center gap-3">
+                  <Clock className="w-8 h-8 text-pink-400" />
+                  Son Üretimler
+                </h2>
+                <p className="text-slate-400">En son oluşturulan şarkılar</p>
+              </div>
+              <Button
+                onClick={() => navigate('/library')}
+                className="bg-gradient-to-r from-pink-500 to-orange-500 hover:from-pink-600 hover:to-orange-600"
+              >
+                Tümünü Gör
+              </Button>
+            </div>
+          </div>
+
+          <div className="grid grid-cols-3 gap-6">
+            {recentSongs.map((song, index) => (
+              <div
+                key={song.id}
+                className="group bg-slate-800/50 rounded-2xl overflow-hidden border border-slate-700 hover:border-pink-500/50 transition-all cursor-pointer hover-lift animate-fade-in-up"
+                style={{ animationDelay: `${index * 100}ms` }}
+                onClick={() => handlePlaySong(song)}
+              >
+                <div className="relative">
+                  <img
+                    src={song.imageUrl}
+                    alt={song.title}
+                    className="w-full h-48 object-cover group-hover:scale-110 transition-transform duration-300"
+                  />
+                  <div className="absolute inset-0 bg-black/0 group-hover:bg-black/40 transition-all duration-300" />
+                  <button
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      handlePlaySong(song);
+                    }}
+                    className="absolute top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2 w-14 h-14 bg-gradient-to-r from-pink-500 to-orange-500 rounded-full flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity hover:scale-110"
+                  >
+                    <Play className="w-6 h-6 text-white ml-1" fill="white" />
+                  </button>
+                </div>
+                <div className="p-4">
+                  <h3 className="text-white font-semibold mb-1 line-clamp-1">{song.title}</h3>
+                  <p className="text-sm text-slate-400">{song.style}</p>
                 </div>
               </div>
-              <div className="p-4">
-                <p className="text-xs text-slate-400 mb-2">{song.style}</p>
-                <div className="flex items-center justify-between text-xs text-slate-500">
-                  <span>{(song.plays / 1000).toFixed(1)}K plays</span>
-                </div>
-              </div>
-            </div>
-          ))}
-        </div>
-      </div>
-
-      {/* Featured Brands */}
-      <div className="px-8 py-12 border-t border-slate-800">
-        <p className="text-center text-slate-500 text-sm mb-8">Featured in</p>
-        <div className="flex items-center justify-center gap-12 opacity-40">
-          <span className="text-slate-400 font-bold text-lg">WIRED</span>
-          <span className="text-slate-400 font-bold text-lg">Billboard</span>
-          <span className="text-slate-400 font-bold text-lg">COMPLEX</span>
-          <span className="text-slate-400 font-bold text-lg">Forbes</span>
-          <span className="text-slate-400 font-bold text-lg">Rolling Stone</span>
-          <span className="text-slate-400 font-bold text-lg">VARIETY</span>
+            ))}
+          </div>
         </div>
       </div>
     </div>
