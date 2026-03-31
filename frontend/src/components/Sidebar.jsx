@@ -11,6 +11,7 @@ const Sidebar = () => {
     { icon: Plus, label: 'Create', path: '/create' },
     { icon: Layers, label: 'Studio', path: '/studio' },
     { icon: Sparkles, label: 'AI Tools', path: '/ai-tools' },
+    { icon: Globe, label: 'Video Creator', path: '/video-creator', badge: 'NEW' },
     { icon: Globe, label: 'Distribution', path: '/distribution' },
     { icon: Library, label: 'Library', path: '/library' },
     { icon: Compass, label: 'Explore', path: '/explore' },
@@ -48,6 +49,11 @@ const Sidebar = () => {
             >
               <Icon className="w-5 h-5" />
               <span className="font-medium">{item.label}</span>
+              {item.badge && (
+                <span className="ml-auto text-[10px] bg-gradient-to-r from-pink-500 to-purple-500 text-white px-2 py-0.5 rounded-full">
+                  {item.badge}
+                </span>
+              )}
             </button>
           );
         })}
